@@ -1,0 +1,78 @@
+WEBVTT
+
+1
+00:00:00.300 --> 00:00:01.750
+[Caller] Book my ride for Tuesday.
+
+2
+00:00:02.561 --> 00:00:03.770
+[Caller] Sorry, Thursday.
+
+3
+00:00:03.960 --> 00:00:04.760
+Hear that?
+
+4
+00:00:04.760 --> 00:00:06.860
+Our simulated agent booked Tuesday
+
+5
+00:00:06.860 --> 00:00:08.800
+after half a second of silence.
+
+6
+00:00:09.030 --> 00:00:12.970
+The detector found 960 milliseconds of quiet.
+
+7
+00:00:13.240 --> 00:00:15.990
+In Halfbeat, you can change just one rule.
+
+8
+00:00:16.040 --> 00:00:17.950
+How long should the agent wait?
+
+9
+00:00:18.180 --> 00:00:19.670
+[Caller] Book my ride for Tuesday.
+
+10
+00:00:20.441 --> 00:00:21.670
+[Caller] Sorry, Thursday.
+
+11
+00:00:22.950 --> 00:00:23.990
+Same call.
+
+12
+00:00:24.000 --> 00:00:26.100
+This time, the correction gets through.
+
+13
+00:00:26.300 --> 00:00:28.100
+We ran two Whisper models
+
+14
+00:00:28.100 --> 00:00:31.220
+on the same 234 synthetic calls.
+
+15
+00:00:31.500 --> 00:00:33.040
+With the longer wait,
+
+16
+00:00:33.050 --> 00:00:36.460
+wrong bookings fell from 108 to 36.
+
+17
+00:00:36.720 --> 00:00:37.550
+The cost?
+
+18
+00:00:37.550 --> 00:00:41.020
+600 extra milliseconds on completed turns.
+
+19
+00:00:41.320 --> 00:00:43.100
+Where would you set the timer?
+
