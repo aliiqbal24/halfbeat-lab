@@ -1,0 +1,722 @@
+[
+  {
+    "id": "A1-correct",
+    "base": "A1",
+    "voice": "af_heart",
+    "first": "Book my ride for Tuesday.",
+    "start": "Tuesday",
+    "kind": "correct",
+    "second": "Sorry, Thursday.",
+    "expected": "Thursday"
+  },
+  {
+    "id": "A1-cancel",
+    "base": "A1",
+    "voice": "af_heart",
+    "first": "Book my ride for Tuesday.",
+    "start": "Tuesday",
+    "kind": "cancel",
+    "second": "Wait, cancel that.",
+    "expected": "hold"
+  },
+  {
+    "id": "A1-affirm",
+    "base": "A1",
+    "voice": "af_heart",
+    "first": "Book my ride for Tuesday.",
+    "start": "Tuesday",
+    "kind": "affirm",
+    "second": "Thanks for your help.",
+    "expected": "Tuesday"
+  },
+  {
+    "id": "A1-end",
+    "base": "A1",
+    "voice": "af_heart",
+    "first": "Book my ride for Tuesday.",
+    "start": "Tuesday",
+    "kind": "end",
+    "second": "",
+    "expected": "Tuesday"
+  },
+  {
+    "id": "A2-correct",
+    "base": "A2",
+    "voice": "am_michael",
+    "first": "Book my ride for Tuesday.",
+    "start": "Tuesday",
+    "kind": "correct",
+    "second": "Sorry, Thursday.",
+    "expected": "Thursday"
+  },
+  {
+    "id": "A2-cancel",
+    "base": "A2",
+    "voice": "am_michael",
+    "first": "Book my ride for Tuesday.",
+    "start": "Tuesday",
+    "kind": "cancel",
+    "second": "Wait, cancel that.",
+    "expected": "hold"
+  },
+  {
+    "id": "A2-affirm",
+    "base": "A2",
+    "voice": "am_michael",
+    "first": "Book my ride for Tuesday.",
+    "start": "Tuesday",
+    "kind": "affirm",
+    "second": "Thanks for your help.",
+    "expected": "Tuesday"
+  },
+  {
+    "id": "A2-end",
+    "base": "A2",
+    "voice": "am_michael",
+    "first": "Book my ride for Tuesday.",
+    "start": "Tuesday",
+    "kind": "end",
+    "second": "",
+    "expected": "Tuesday"
+  },
+  {
+    "id": "A3-correct",
+    "base": "A3",
+    "voice": "bf_emma",
+    "first": "Book my ride for Tuesday.",
+    "start": "Tuesday",
+    "kind": "correct",
+    "second": "Sorry, Thursday.",
+    "expected": "Thursday"
+  },
+  {
+    "id": "A3-cancel",
+    "base": "A3",
+    "voice": "bf_emma",
+    "first": "Book my ride for Tuesday.",
+    "start": "Tuesday",
+    "kind": "cancel",
+    "second": "Wait, cancel that.",
+    "expected": "hold"
+  },
+  {
+    "id": "A3-affirm",
+    "base": "A3",
+    "voice": "bf_emma",
+    "first": "Book my ride for Tuesday.",
+    "start": "Tuesday",
+    "kind": "affirm",
+    "second": "Thanks for your help.",
+    "expected": "Tuesday"
+  },
+  {
+    "id": "A3-end",
+    "base": "A3",
+    "voice": "bf_emma",
+    "first": "Book my ride for Tuesday.",
+    "start": "Tuesday",
+    "kind": "end",
+    "second": "",
+    "expected": "Tuesday"
+  },
+  {
+    "id": "B1-correct",
+    "base": "B1",
+    "voice": "af_heart",
+    "first": "I can come in on Wednesday.",
+    "start": "Wednesday",
+    "kind": "correct",
+    "second": "Actually, make it Friday.",
+    "expected": "Friday"
+  },
+  {
+    "id": "B1-cancel",
+    "base": "B1",
+    "voice": "af_heart",
+    "first": "I can come in on Wednesday.",
+    "start": "Wednesday",
+    "kind": "cancel",
+    "second": "No, hold off on that.",
+    "expected": "hold"
+  },
+  {
+    "id": "B1-affirm",
+    "base": "B1",
+    "voice": "af_heart",
+    "first": "I can come in on Wednesday.",
+    "start": "Wednesday",
+    "kind": "affirm",
+    "second": "That would be great.",
+    "expected": "Wednesday"
+  },
+  {
+    "id": "B1-end",
+    "base": "B1",
+    "voice": "af_heart",
+    "first": "I can come in on Wednesday.",
+    "start": "Wednesday",
+    "kind": "end",
+    "second": "",
+    "expected": "Wednesday"
+  },
+  {
+    "id": "B2-correct",
+    "base": "B2",
+    "voice": "am_michael",
+    "first": "I can come in on Wednesday.",
+    "start": "Wednesday",
+    "kind": "correct",
+    "second": "Actually, make it Friday.",
+    "expected": "Friday"
+  },
+  {
+    "id": "B2-cancel",
+    "base": "B2",
+    "voice": "am_michael",
+    "first": "I can come in on Wednesday.",
+    "start": "Wednesday",
+    "kind": "cancel",
+    "second": "No, hold off on that.",
+    "expected": "hold"
+  },
+  {
+    "id": "B2-affirm",
+    "base": "B2",
+    "voice": "am_michael",
+    "first": "I can come in on Wednesday.",
+    "start": "Wednesday",
+    "kind": "affirm",
+    "second": "That would be great.",
+    "expected": "Wednesday"
+  },
+  {
+    "id": "B2-end",
+    "base": "B2",
+    "voice": "am_michael",
+    "first": "I can come in on Wednesday.",
+    "start": "Wednesday",
+    "kind": "end",
+    "second": "",
+    "expected": "Wednesday"
+  },
+  {
+    "id": "B3-correct",
+    "base": "B3",
+    "voice": "bf_emma",
+    "first": "I can come in on Wednesday.",
+    "start": "Wednesday",
+    "kind": "correct",
+    "second": "Actually, make it Friday.",
+    "expected": "Friday"
+  },
+  {
+    "id": "B3-cancel",
+    "base": "B3",
+    "voice": "bf_emma",
+    "first": "I can come in on Wednesday.",
+    "start": "Wednesday",
+    "kind": "cancel",
+    "second": "No, hold off on that.",
+    "expected": "hold"
+  },
+  {
+    "id": "B3-affirm",
+    "base": "B3",
+    "voice": "bf_emma",
+    "first": "I can come in on Wednesday.",
+    "start": "Wednesday",
+    "kind": "affirm",
+    "second": "That would be great.",
+    "expected": "Wednesday"
+  },
+  {
+    "id": "B3-end",
+    "base": "B3",
+    "voice": "bf_emma",
+    "first": "I can come in on Wednesday.",
+    "start": "Wednesday",
+    "kind": "end",
+    "second": "",
+    "expected": "Wednesday"
+  },
+  {
+    "id": "C1-correct",
+    "base": "C1",
+    "voice": "af_heart",
+    "first": "Schedule the pickup for Monday.",
+    "start": "Monday",
+    "kind": "correct",
+    "second": "I meant Sunday.",
+    "expected": "Sunday"
+  },
+  {
+    "id": "C1-cancel",
+    "base": "C1",
+    "voice": "af_heart",
+    "first": "Schedule the pickup for Monday.",
+    "start": "Monday",
+    "kind": "cancel",
+    "second": "Wait, do not book it.",
+    "expected": "hold"
+  },
+  {
+    "id": "C1-affirm",
+    "base": "C1",
+    "voice": "af_heart",
+    "first": "Schedule the pickup for Monday.",
+    "start": "Monday",
+    "kind": "affirm",
+    "second": "Same place as usual.",
+    "expected": "Monday"
+  },
+  {
+    "id": "C1-end",
+    "base": "C1",
+    "voice": "af_heart",
+    "first": "Schedule the pickup for Monday.",
+    "start": "Monday",
+    "kind": "end",
+    "second": "",
+    "expected": "Monday"
+  },
+  {
+    "id": "C2-correct",
+    "base": "C2",
+    "voice": "am_michael",
+    "first": "Schedule the pickup for Monday.",
+    "start": "Monday",
+    "kind": "correct",
+    "second": "I meant Sunday.",
+    "expected": "Sunday"
+  },
+  {
+    "id": "C2-cancel",
+    "base": "C2",
+    "voice": "am_michael",
+    "first": "Schedule the pickup for Monday.",
+    "start": "Monday",
+    "kind": "cancel",
+    "second": "Wait, do not book it.",
+    "expected": "hold"
+  },
+  {
+    "id": "C2-affirm",
+    "base": "C2",
+    "voice": "am_michael",
+    "first": "Schedule the pickup for Monday.",
+    "start": "Monday",
+    "kind": "affirm",
+    "second": "Same place as usual.",
+    "expected": "Monday"
+  },
+  {
+    "id": "C2-end",
+    "base": "C2",
+    "voice": "am_michael",
+    "first": "Schedule the pickup for Monday.",
+    "start": "Monday",
+    "kind": "end",
+    "second": "",
+    "expected": "Monday"
+  },
+  {
+    "id": "C3-correct",
+    "base": "C3",
+    "voice": "bf_emma",
+    "first": "Schedule the pickup for Monday.",
+    "start": "Monday",
+    "kind": "correct",
+    "second": "I meant Sunday.",
+    "expected": "Sunday"
+  },
+  {
+    "id": "C3-cancel",
+    "base": "C3",
+    "voice": "bf_emma",
+    "first": "Schedule the pickup for Monday.",
+    "start": "Monday",
+    "kind": "cancel",
+    "second": "Wait, do not book it.",
+    "expected": "hold"
+  },
+  {
+    "id": "C3-affirm",
+    "base": "C3",
+    "voice": "bf_emma",
+    "first": "Schedule the pickup for Monday.",
+    "start": "Monday",
+    "kind": "affirm",
+    "second": "Same place as usual.",
+    "expected": "Monday"
+  },
+  {
+    "id": "C3-end",
+    "base": "C3",
+    "voice": "bf_emma",
+    "first": "Schedule the pickup for Monday.",
+    "start": "Monday",
+    "kind": "end",
+    "second": "",
+    "expected": "Monday"
+  },
+  {
+    "id": "D1-correct",
+    "base": "D1",
+    "voice": "af_heart",
+    "first": "Save me a spot for Sunday.",
+    "start": "Sunday",
+    "kind": "correct",
+    "second": "No, Saturday instead.",
+    "expected": "Saturday"
+  },
+  {
+    "id": "D1-cancel",
+    "base": "D1",
+    "voice": "af_heart",
+    "first": "Save me a spot for Sunday.",
+    "start": "Sunday",
+    "kind": "cancel",
+    "second": "On second thought, cancel.",
+    "expected": "hold"
+  },
+  {
+    "id": "D1-affirm",
+    "base": "D1",
+    "voice": "af_heart",
+    "first": "Save me a spot for Sunday.",
+    "start": "Sunday",
+    "kind": "affirm",
+    "second": "Thank you.",
+    "expected": "Sunday"
+  },
+  {
+    "id": "D1-end",
+    "base": "D1",
+    "voice": "af_heart",
+    "first": "Save me a spot for Sunday.",
+    "start": "Sunday",
+    "kind": "end",
+    "second": "",
+    "expected": "Sunday"
+  },
+  {
+    "id": "D2-correct",
+    "base": "D2",
+    "voice": "am_michael",
+    "first": "Save me a spot for Sunday.",
+    "start": "Sunday",
+    "kind": "correct",
+    "second": "No, Saturday instead.",
+    "expected": "Saturday"
+  },
+  {
+    "id": "D2-cancel",
+    "base": "D2",
+    "voice": "am_michael",
+    "first": "Save me a spot for Sunday.",
+    "start": "Sunday",
+    "kind": "cancel",
+    "second": "On second thought, cancel.",
+    "expected": "hold"
+  },
+  {
+    "id": "D2-affirm",
+    "base": "D2",
+    "voice": "am_michael",
+    "first": "Save me a spot for Sunday.",
+    "start": "Sunday",
+    "kind": "affirm",
+    "second": "Thank you.",
+    "expected": "Sunday"
+  },
+  {
+    "id": "D2-end",
+    "base": "D2",
+    "voice": "am_michael",
+    "first": "Save me a spot for Sunday.",
+    "start": "Sunday",
+    "kind": "end",
+    "second": "",
+    "expected": "Sunday"
+  },
+  {
+    "id": "D3-correct",
+    "base": "D3",
+    "voice": "bf_emma",
+    "first": "Save me a spot for Sunday.",
+    "start": "Sunday",
+    "kind": "correct",
+    "second": "No, Saturday instead.",
+    "expected": "Saturday"
+  },
+  {
+    "id": "D3-cancel",
+    "base": "D3",
+    "voice": "bf_emma",
+    "first": "Save me a spot for Sunday.",
+    "start": "Sunday",
+    "kind": "cancel",
+    "second": "On second thought, cancel.",
+    "expected": "hold"
+  },
+  {
+    "id": "D3-affirm",
+    "base": "D3",
+    "voice": "bf_emma",
+    "first": "Save me a spot for Sunday.",
+    "start": "Sunday",
+    "kind": "affirm",
+    "second": "Thank you.",
+    "expected": "Sunday"
+  },
+  {
+    "id": "D3-end",
+    "base": "D3",
+    "voice": "bf_emma",
+    "first": "Save me a spot for Sunday.",
+    "start": "Sunday",
+    "kind": "end",
+    "second": "",
+    "expected": "Sunday"
+  },
+  {
+    "id": "E1-correct",
+    "base": "E1",
+    "voice": "af_heart",
+    "first": "Could you book a slot on Friday?",
+    "start": "Friday",
+    "kind": "correct",
+    "second": "Make that Monday, please.",
+    "expected": "Monday"
+  },
+  {
+    "id": "E1-cancel",
+    "base": "E1",
+    "voice": "af_heart",
+    "first": "Could you book a slot on Friday?",
+    "start": "Friday",
+    "kind": "cancel",
+    "second": "Never mind.",
+    "expected": "hold"
+  },
+  {
+    "id": "E1-affirm",
+    "base": "E1",
+    "voice": "af_heart",
+    "first": "Could you book a slot on Friday?",
+    "start": "Friday",
+    "kind": "affirm",
+    "second": "That works for me.",
+    "expected": "Friday"
+  },
+  {
+    "id": "E1-end",
+    "base": "E1",
+    "voice": "af_heart",
+    "first": "Could you book a slot on Friday?",
+    "start": "Friday",
+    "kind": "end",
+    "second": "",
+    "expected": "Friday"
+  },
+  {
+    "id": "E2-correct",
+    "base": "E2",
+    "voice": "am_michael",
+    "first": "Could you book a slot on Friday?",
+    "start": "Friday",
+    "kind": "correct",
+    "second": "Make that Monday, please.",
+    "expected": "Monday"
+  },
+  {
+    "id": "E2-cancel",
+    "base": "E2",
+    "voice": "am_michael",
+    "first": "Could you book a slot on Friday?",
+    "start": "Friday",
+    "kind": "cancel",
+    "second": "Never mind.",
+    "expected": "hold"
+  },
+  {
+    "id": "E2-affirm",
+    "base": "E2",
+    "voice": "am_michael",
+    "first": "Could you book a slot on Friday?",
+    "start": "Friday",
+    "kind": "affirm",
+    "second": "That works for me.",
+    "expected": "Friday"
+  },
+  {
+    "id": "E2-end",
+    "base": "E2",
+    "voice": "am_michael",
+    "first": "Could you book a slot on Friday?",
+    "start": "Friday",
+    "kind": "end",
+    "second": "",
+    "expected": "Friday"
+  },
+  {
+    "id": "E3-correct",
+    "base": "E3",
+    "voice": "bf_emma",
+    "first": "Could you book a slot on Friday?",
+    "start": "Friday",
+    "kind": "correct",
+    "second": "Make that Monday, please.",
+    "expected": "Monday"
+  },
+  {
+    "id": "E3-cancel",
+    "base": "E3",
+    "voice": "bf_emma",
+    "first": "Could you book a slot on Friday?",
+    "start": "Friday",
+    "kind": "cancel",
+    "second": "Never mind.",
+    "expected": "hold"
+  },
+  {
+    "id": "E3-affirm",
+    "base": "E3",
+    "voice": "bf_emma",
+    "first": "Could you book a slot on Friday?",
+    "start": "Friday",
+    "kind": "affirm",
+    "second": "That works for me.",
+    "expected": "Friday"
+  },
+  {
+    "id": "E3-end",
+    "base": "E3",
+    "voice": "bf_emma",
+    "first": "Could you book a slot on Friday?",
+    "start": "Friday",
+    "kind": "end",
+    "second": "",
+    "expected": "Friday"
+  },
+  {
+    "id": "F1-correct",
+    "base": "F1",
+    "voice": "af_heart",
+    "first": "Put me down for Thursday.",
+    "start": "Thursday",
+    "kind": "correct",
+    "second": "Sorry, I meant Tuesday.",
+    "expected": "Tuesday"
+  },
+  {
+    "id": "F1-cancel",
+    "base": "F1",
+    "voice": "af_heart",
+    "first": "Put me down for Thursday.",
+    "start": "Thursday",
+    "kind": "cancel",
+    "second": "Actually, forget it.",
+    "expected": "hold"
+  },
+  {
+    "id": "F1-affirm",
+    "base": "F1",
+    "voice": "af_heart",
+    "first": "Put me down for Thursday.",
+    "start": "Thursday",
+    "kind": "affirm",
+    "second": "That is perfect.",
+    "expected": "Thursday"
+  },
+  {
+    "id": "F1-end",
+    "base": "F1",
+    "voice": "af_heart",
+    "first": "Put me down for Thursday.",
+    "start": "Thursday",
+    "kind": "end",
+    "second": "",
+    "expected": "Thursday"
+  },
+  {
+    "id": "F2-correct",
+    "base": "F2",
+    "voice": "am_michael",
+    "first": "Put me down for Thursday.",
+    "start": "Thursday",
+    "kind": "correct",
+    "second": "Sorry, I meant Tuesday.",
+    "expected": "Tuesday"
+  },
+  {
+    "id": "F2-cancel",
+    "base": "F2",
+    "voice": "am_michael",
+    "first": "Put me down for Thursday.",
+    "start": "Thursday",
+    "kind": "cancel",
+    "second": "Actually, forget it.",
+    "expected": "hold"
+  },
+  {
+    "id": "F2-affirm",
+    "base": "F2",
+    "voice": "am_michael",
+    "first": "Put me down for Thursday.",
+    "start": "Thursday",
+    "kind": "affirm",
+    "second": "That is perfect.",
+    "expected": "Thursday"
+  },
+  {
+    "id": "F2-end",
+    "base": "F2",
+    "voice": "am_michael",
+    "first": "Put me down for Thursday.",
+    "start": "Thursday",
+    "kind": "end",
+    "second": "",
+    "expected": "Thursday"
+  },
+  {
+    "id": "F3-correct",
+    "base": "F3",
+    "voice": "bf_emma",
+    "first": "Put me down for Thursday.",
+    "start": "Thursday",
+    "kind": "correct",
+    "second": "Sorry, I meant Tuesday.",
+    "expected": "Tuesday"
+  },
+  {
+    "id": "F3-cancel",
+    "base": "F3",
+    "voice": "bf_emma",
+    "first": "Put me down for Thursday.",
+    "start": "Thursday",
+    "kind": "cancel",
+    "second": "Actually, forget it.",
+    "expected": "hold"
+  },
+  {
+    "id": "F3-affirm",
+    "base": "F3",
+    "voice": "bf_emma",
+    "first": "Put me down for Thursday.",
+    "start": "Thursday",
+    "kind": "affirm",
+    "second": "That is perfect.",
+    "expected": "Thursday"
+  },
+  {
+    "id": "F3-end",
+    "base": "F3",
+    "voice": "bf_emma",
+    "first": "Put me down for Thursday.",
+    "start": "Thursday",
+    "kind": "end",
+    "second": "",
+    "expected": "Thursday"
+  }
+]

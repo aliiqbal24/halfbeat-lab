@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf8f1"><title>Halfbeat — When should a voice agent act?</title>
+<meta name="description" content="Listen to a correction arrive too late. Move one slider to test 234 synthetic calls at once, with Silero and Whisper.">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="design.css">
+</head><body>
+<header><a class="brand" href="./"><img width="36" height="36" alt="" src="icon.svg">Halfbeat</a>
+<nav><a href="#test">Test bench</a><a href="#method">Method</a><a href="https://github.com/aliiqbal24/halfbeat-lab">Source ↗</a><button id="watch" aria-haspopup="dialog">▶ 44s film</button></nav></header>
+<dialog id="film" aria-labelledby="filmTitle"><div class="row"><span id="filmTitle">One call, two decisions</span><button id="dismiss">Close ×</button></div><video src="demo.mp4" controls playsinline preload="none" poster="cover.png"><track kind="captions" label="English" srclang="en" src="captions.vtt"></video></dialog>
+<main>
+<section class="intro"><div><div class="eyebrow"><b></b> Voice agent timing lab</div>
+<h1>Let people <em>finish.</em></h1></div><p>One caller. Two different days. Hear what a booking agent misses when it acts on the first pause.</p></section>
+<section class="panel" aria-label="Turn replay">
+<div class="row top"><div class="row"><span class="pin">01</span><label for="sample">Caller</label>
+<select id="sample" aria-label="Select a synthetic caller"></select>
+</div><div class="row turns"><label for="gap">Pause</label><select id="gap"><option value="250">250 ms</option><option value="550">550 ms</option><option value="900" selected>900 ms</option><option value="1450">1,450 ms</option></select>
+<label for="kind" class="more">Ending</label><select id="kind" aria-label="Ending"><option value="correct">Correction</option><option value="cancel">Cancellation</option><option value="affirm">No change</option><option value="end">No follow-up</option></select></div></div>
+<div class="scope">
+<div class="row script"><span id="line1"></span><span id="line2"></span></div>
+<div id="track"><canvas id="wave" aria-hidden="true"></canvas><div id="edge"></div><span id="mark"></span><div id="playhead" hidden></div></div>
+<div class="row listen"><button type="button" id="play">▶ &nbsp;Hear the call</button><button type="button" id="clip">Hear agent input</button><span class="mono" id="timing"></span></div>
+</div>
+<div class="readout"><div class="controls"><div class="row"><label for="wait">Act after silence</label><output for="wait" id="time"></output></div><input type="range" min="200" max="1800" step="50" value="500" id="wait"><div class="row ticks"><small>200 ms</small><small>1,800 ms</small></div></div>
+<div id="decision" aria-live="polite"><small id="grade"></small><strong id="action"></strong><span id="compare"></span></div>
+<button id="shift">Wait longer →</button></div>
+<div class="raw"><span id="modelLabel"></span> <q id="heard"></q></div></section>
+<p class="context">Synthetic English speech · Recorded model outputs · Simulated bookings · No microphone needed</p>
+<section id="test"><div class="row"><div><div class="eyebrow">02 &nbsp; / &nbsp; Paired test</div><h2>Change one rule.<br>Replay <em>234 calls.</em></h2></div><div class="summary"><label for="model">Speech recognition</label><select id="model"></select><label for="detection">Silence measurement</label><select id="detection"><option value="vad">Silero VAD</option><option value="clock">Inserted gap</option></select></div></div>
+<div class="stats"><div><small>Wrong bookings</small><strong id="wrong"></strong></div><div><small>Correct actions</small><strong id="right"></strong></div><div><small>Review / false holds</small><strong id="review"></strong></div><div><small>Extra wait vs 500 ms</small><strong id="cost"></strong></div></div>
+<div class="board">
+<div class="row"><h3>Where the agent slips</h3><strong id="threshold"></strong></div>
+<input type="range" min="200" max="1800" step="50" value="500" aria-label="Act after silence in milliseconds" id="sweep">
+<p>Pick a tile to inspect that call. Each row follows one voice and request across four pauses and three endings, plus a single request with no follow-up.</p>
+<div class="matrix"><div id="heat"></div></div>
+<div class="legend"><span>● Correct</span><span>× Wrong day or unwanted booking</span><span>◇ Review or false hold</span></div>
+<div class="row tail"><button id="failure">Inspect a miss ↑</button><button id="export">Export evidence ↓</button></div>
+</div>
+</section>
+<section id="method"><div class="eyebrow">03 &nbsp; / &nbsp; What this measures</div><h2>The pause is part of the message.</h2>
+<div class="notes"><div><h3>What ran</h3><p>We recorded six imaginary scheduling requests in three synthetic voices. Each request has a control and 12 variations. Silero detected speech boundaries. Two Whisper models transcribed each opening and full call on a CPU. You can hear the actual inputs.</p></div>
+<div><h3>What is simulated</h3><p>The timer starts at the detected quiet interval spanning the inserted break. If it expires before speech resumes or exactly as it resumes, the agent uses the opening transcript. Otherwise it gets the full transcript. A cancellation phrase overrides the last named weekday. No action leaves this page.</p></div>
+<div><h3>What to do with it</h3><p>Take a failing recording into your own test suite. Compare delays and ask which actions should stay drafts until confirmed. A longer wait adds latency to completed turns. Synthetic cases expose failure modes, not population failure rates. Test real callers with consent before deployment.</p></div></div>
+<details><summary>Inspect this model receipt</summary><pre id="receipt"></pre></details></section>
+</main><footer><span>Halfbeat / 01</span><a href="https://github.com/aliiqbal24/halfbeat-lab#reproduce">Reproduce the experiment ↗</a></footer>
+<script src="recordings.js"></script><script src="engine.js"></script><script src="lab.js"></script></body></html>
