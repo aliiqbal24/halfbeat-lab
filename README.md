@@ -1,6 +1,6 @@
 # Halfbeat
 
-[Watch the film](story.mp4) · [Transcript](story.txt) · [Replay both decisions](https://aliiqbal24.github.io/halfbeat-lab/) · [Inspect a timed receipt](timing/proof/001.json) · [Test an agent](timing/README.md) · [Original timer study](TIMER.md)
+[Watch the film](https://aliiqbal24.github.io/halfbeat-lab/story.mp4) · [Transcript](story.txt) · [Replay both decisions](https://aliiqbal24.github.io/halfbeat-lab/) · [Inspect a timed receipt](timing/proof/001.json) · [Test an agent](timing/README.md) · [Original timer study](TIMER.md)
 
 A caller requests a car for Tuesday. A pause. “Sorry, I need Thursday.” A voice agent can get the final request right while an earlier booking has already gone through.
 
@@ -12,9 +12,22 @@ A caller requests a car for Tuesday. A pause. “Sorry, I need Thursday.” A vo
 2. **009.** Choose “Show a late miss.” A 1.5-second pause defeats both policies. Even the guarded agent committed before the correction.
 3. **021.** Use “Compare call 021” under Results. Switch between small.en and tiny.en. Both models ultimately hear Monday. The faster model committed Saturday before the speaker could correct it.
 
+## Would you release the faster model?
+
+[Try the release test](https://aliiqbal24.github.io/halfbeat-lab/release.html). Aim for zero wrong actions across the 144 synthetic calls and a wait of at most 1.2 seconds for 95% of the 24 finished requests. Neither recorded system passes. Vary the minimum silence from 16 to 60 frames. The replay finds **no setting that clears both limits** for either model. Relaxing the example wait budget to 1.7 seconds admits two candidates on tiny.en.
+
+Try it from the repository root with Python 3.11 or later. Run each command separately.
+
+```sh
+python3 timing/release.py                            # exits 1, hold
+python3 timing/release.py --frames 51 --budget 1700  # exits 0, passes in replay
+```
+
+The replay reuses recorded speech boundaries and recognition timing. The wait limits are examples. Inspect [the calculation, its assumptions and the timing bounds](timing/RELEASE.md) before trying your own limits. Test any proposed release on fresh calls.
+
 ## What changed when the models disagreed?
 
-[Explore the 21 disagreements](crossing.html) and the three late corrections both systems missed. On each disagreement the opening transcripts matched. The quicker system committed before speech resumed. The slower system received its first result after detecting renewed speech. Call 033 turns on event order within one 32 ms frame.
+[Explore the 21 disagreements](https://aliiqbal24.github.io/halfbeat-lab/crossing.html) and the three late corrections both systems missed. On each disagreement the opening transcripts matched. The quicker system committed before speech resumed. The slower system received its first result after detecting renewed speech. Call 033 turns on event order within one 32 ms frame.
 
 An independent replay swaps the recorded arrival frames while holding speech boundaries, requested audio and interpreted actions fixed. That reverses all 21 disagreements. The replay uses saved results. It does not re-run speech recognition or establish how often this would happen on live calls.
 
@@ -63,6 +76,6 @@ The last command exits with code 1 because the sample made a wrong first booking
 
 ## Scope of the two studies
 
-The [earlier 234-case timer lab](reference.html) uses a simulated endpoint rule at a known inserted gap. Its results and pitch are kept separately. The 144-call study uses new scripts and voices, a stateful online detector and timed mock actions. The two suites have different designs and denominators.
+The [earlier 234-case timer lab](https://aliiqbal24.github.io/halfbeat-lab/reference.html) uses a simulated endpoint rule at a known inserted gap. Its results and pitch are kept separately. The 144-call study uses new scripts and voices, a stateful online detector and timed mock actions. The two suites have different designs and denominators.
 
 Speech synthesis uses [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx). Recognition and speech detection use [faster-whisper](https://github.com/SYSTRAN/faster-whisper) with Silero. The bundled Manrope, Fraunces and IBM Plex Mono fonts include their SIL OFL notices.

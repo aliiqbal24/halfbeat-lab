@@ -856,7 +856,7 @@ h1 em {
     font-size: 12px;
     padding: 8px 10px;
   }
-  nav:has(#watch) a[href='reference.html'] {
+  nav:has(#watch) a[data-study='release'] {
     display: none;
   }
 }
