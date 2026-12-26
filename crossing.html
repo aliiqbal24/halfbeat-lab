@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halfbeat · The 21 calls that changed</title>
+<meta name="description" content="When two voice systems heard the same opening words, why did they book different days? Inspect all 24 late corrections in paired synthetic calls.">
+<style>
+@font-face{font-family:Man;src:url(fonts/Manrope.ttf);font-display:swap}
+@font-face{font-family:Fra;src:url(fonts/Fraunces.ttf);font-display:swap}
+@font-face{font-family:Plex;src:url(fonts/Plex.ttf);font-display:swap}
+:root{--paper:#f8f7f1;--ink:#142923;--sub:#435e56;--line:#d4dbd1;--rust:#a83116;--teal:#08624a;--foam:#d3f0d7;--quiet:#eaece6;--white:#fffefa;--mono:Plex,ui-monospace,monospace;--serif:Fra,Georgia,serif}
+*{box-sizing:border-box}
+body{font:530 16px/1.45 Man,Arial,sans-serif;color:var(--ink);background:var(--paper);width:min(92%,1140px);margin:auto}
+a,button{color:inherit;text-underline-offset:4px}
+button,summary,a{cursor:pointer}
+button{font:inherit;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid #8170d8;outline-offset:3px}
+h1,h2,p,figure,blockquote{margin:0}
+header,header a,.nav,.spread,.key,.tabs,.case,.rule{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:18px 0 15px;border-bottom:1px solid var(--line)}
+header a{text-decoration:none;font-size:14px;font-weight:740}
+.brand{font-weight:850;font-size:24px;letter-spacing:-1.3px;text-decoration:none}
+.mark{display:inline-flex;align-items:center;gap:3px;height:27px;margin-right:6px;vertical-align:middle}
+.mark i{width:4px;background:currentColor;border-radius:4px;height:10px}
+.mark i:nth-child(2){height:25px}.mark i:nth-child(3){height:18px;background:var(--rust)}
+.mono,.eyebrow{font:500 12px/1.5 var(--mono);letter-spacing:.035em}
+.eyebrow{text-transform:uppercase;letter-spacing:.095em;font-weight:600}
+h1{font:430 clamp(42px,5.6vw,75px)/1 var(--serif);letter-spacing:-.065em;text-wrap:balance}
+em{font-family:var(--serif);font-style:normal;color:var(--rust)}
+.intro{display:grid;grid-template-columns:1.08fr 1fr;gap:40px;align-items:center;padding:35px 0 32px}
+.intro p{font-size:clamp(16px,1.45vw,19px);max-width:51ch;line-height:1.5;text-wrap:pretty}
+main{display:grid;grid-template-columns:1.02fr 1fr;gap:4%;align-items:start}
+h2{font-size:20px;line-height:1.25;letter-spacing:-.04em;font-weight:770}
+.nav{margin-bottom:10px}
+.key{color:var(--sub);font-size:13px;justify-content:start;gap:18px;flex-wrap:wrap}
+.key span{display:flex;align-items:center;gap:6px}
+.diamond,.circle,.cross{display:inline-block;position:relative;width:9px;height:9px;flex:none}
+.diamond{background:var(--rust);transform:rotate(45deg);width:8px;height:8px}
+.circle{background:var(--teal);border-radius:100%}
+.cross:before,.cross:after{content:"";position:absolute;top:3px;left:-1px;width:12px;height:2.5px;background:var(--rust);transform:rotate(45deg)}
+.cross:after{transform:rotate(-45deg)}
+.axis,.bar{position:relative;display:block}
+.axis{margin:12px 12px 0 48px;height:30px;font:500 12px var(--mono);color:var(--sub)}
+.axis b{position:absolute;left:33.3333%;transform:translateX(-50%);white-space:nowrap;color:var(--ink)}
+.axis i{position:absolute;right:0;font-style:normal}
+#rows{position:relative}
+.row{width:100%;display:grid;grid-template-columns:42px 1fr;gap:0;text-align:left;align-items:center;padding:0 12px 0 6px;min-height:24px;border-radius:4px;font:510 12px var(--mono);color:var(--sub)}
+.row:nth-child(4n+1){border-top:1px solid var(--line)}
+.row:hover{background:#e5e9df}
+.row[aria-pressed=true]{box-shadow:inset 3px 0 var(--ink);background:var(--foam);color:var(--ink);font-weight:700}
+.row.fail[aria-pressed=true]{background:#ffe0cf}
+.bar{height:100%;background:linear-gradient(to right,rgba(0,0,0,.025) 33.3333%,transparent 33.3333%)}
+.bar:before{content:"";position:absolute;height:100%;left:33.3333%;border-left:1px dashed #456357}
+.bar .join{height:2px;position:absolute;top:calc(50% - 1px);background:#91b9a7}
+.fail .join{background:#d39a82}
+.bar .diamond,.bar .circle,.bar .cross{position:absolute;top:50%;margin:-4px 0 0 -4px}
+.label{display:flex;gap:6px;align-items:center}
+.label small{display:none}
+figcaption,.fine{color:var(--sub);font-size:13px;line-height:1.45;margin-top:12px}
+.sheet{padding:clamp(20px,2.5vw,34px);background:var(--white);border:1px solid var(--line);border-radius:17px}
+.nav button,.case button{font-size:13px;font-weight:750;border:1px solid var(--line);border-radius:24px;padding:7px 12px}
+.case button{padding:3px 10px;font-size:20px}
+.nav button:hover,.case button:hover{background:var(--foam)}
+#selected{display:flex;align-items:center;gap:10px}
+#selected b{font:600 14px var(--mono)}
+.ruling{font-size:12px;font-weight:780;text-transform:uppercase;letter-spacing:.06em;color:var(--teal)}
+.ruling.err{color:var(--rust)}
+#who{margin-top:10px;color:var(--sub)}
+blockquote{padding:12px 0 19px;font:425 clamp(25px,2.35vw,33px)/1.15 var(--serif);letter-spacing:-.04em}
+blockquote span{display:block;color:var(--teal)}
+.tabs{border-top:1px solid var(--line);padding-top:17px;margin-bottom:10px}
+#toggle{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:720}
+#toggle i{display:block;border-radius:18px;width:35px;background:#d6dcd3;padding:3px}
+#toggle i:before{content:"";width:14px;height:14px;background:var(--ink);border-radius:100%;display:block}
+#toggle[aria-pressed=true] i{background:#85d397}
+#toggle[aria-pressed=true] i:before{margin-left:auto}
+#mode{font-size:12px;color:var(--sub)}
+.outcomes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.outcome{border-left:3px solid var(--teal);padding-left:11px}
+.outcome.err{border-color:var(--rust)}
+.outcome b{display:block;font-size:clamp(19px,2.1vw,28px);letter-spacing:-.04em}
+.outcome .mono{color:var(--sub);font-size:13px}
+.status{color:var(--teal);font-weight:700;font-size:13px}
+.err .status{color:var(--rust)}
+#why{min-height:5.7em;font-size:15px;text-wrap:pretty}
+#why b{font-weight:780}
+details{border-top:1px solid var(--line);padding:13px 0 0;margin-top:16px}
+summary{font-weight:710;font-size:14px}
+details p{margin:10px 0;color:var(--sub);font-size:14px}
+table{border-collapse:collapse;font-size:13px;width:100%;margin:9px 0}
+th,td{text-align:right;padding:6px 0;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+#times{font-size:12px}
+.timesheet{border-top:1px solid var(--line);margin-top:20px;padding-top:15px}
+.note{font-size:14px;margin-top:10px;color:var(--sub)}
+.methods{display:grid;grid-template-columns:.85fr 1fr 1fr;gap:4%;padding:27px 0;border-top:1px solid var(--line);margin:30px 0 12px}
+.methods h2{font:450 30px/1.1 var(--serif)}
+.methods p{font-size:14px;color:var(--sub);margin:9px 0}
+.methods a{text-decoration-thickness:1px}
+#download{font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+code{font-size:12px;word-break:break-word}
+.mobile{display:none}
+#mini{margin:10px 0 13px;padding:11px 0;border-block:1px solid var(--line)}
+#mini .axis{margin:0;height:22px;font-size:11px}
+#mini .bar{height:28px;display:block}
+#mini .key{margin:7px auto 0;justify-content:space-between;font-size:11px}
+#mini[hidden]{display:none}
+.rawlinks a{font-size:13px}
+
+@media(max-width:960px){.intro{gap:20px}main{gap:2.8%}.key{gap:8px;font-size:12px}.sheet{padding:20px}.nav button{padding:7px 9px}.nav h2{font-size:18px}.row{min-height:25px}}
+@media(max-width:810px){
+body{width:min(91%,620px)}
+header{padding:12px 0}
+.intro,main,.methods{display:block}
+.intro{padding:24px 0}.intro p{margin-top:14px}
+h1{font-size:clamp(41px,7.5vw,56px)}
+.desktop,.bar,.axis{display:none}
+.mobile{display:flex}#mini.mobile{display:block}#mini.mobile[hidden]{display:none}#mini .axis{display:block}
+#rows{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.row,.row:nth-child(4n+1){display:flex;border:1px solid var(--line);min-height:36px;padding:0;font-size:12px;justify-content:center}
+.label small{display:block;font-size:11px;color:var(--teal)}
+.row.fail .label small{color:var(--rust)}
+.key{margin:0 0 9px}
+.sheet{margin-top:14px}
+.outcome b{font-size:24px}
+blockquote{font-size:27px}
+#why{min-height:0}
+.methods>div+div{margin-top:22px}
+.methods h2{font-size:26px}
+}
+@media(max-width:450px){
+.eyebrow{font-size:10px}.brand{font-size:20px}.brand .mark{margin-right:2px}
+.intro{padding:20px 0}.intro p{font-size:15px}
+.nav button{font-size:12px}.nav h2{font-size:16px}
+.sheet{padding:16px}.ruling{font-size:10px}.case button{padding:3px 8px}
+#selected{gap:6px}#selected b{font-size:13px}.label{gap:2px}
+#times{font-size:11px}.outcome b{font-size:20px}.tabs{gap:5px}
+}
+</style>
+<header>
+ <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span> Halfbeat</div>
+ <a id="back" href="index.html#results">← Voice replay</a>
+</header>
+<div class="intro">
+ <h1>Same words.<br><em>Different days.</em></h1>
+ <p>Across 144 synthetic calls, two voice systems made different bookings <strong>21 times</strong>. In every one, the first transcript matched. The faster system, tiny.en, booked before it detected the correction.</p>
+</div>
+<main>
+ <figure aria-labelledby="title">
+  <div class="nav"><h2 id="title">All 24 late corrections</h2><button id="miss">Both missed ↗</button></div>
+  <div class="key desktop"><span><i class="diamond"></i>tiny.en booked</span><span><i class="circle"></i>small.en first result</span><span><i class="cross"></i>Both wrong</span></div>
+  <div class="key mobile"><span>✓ Only small.en right</span><span>× Both wrong</span><span>· Pick a call</span></div>
+  <div class="axis">−650 ms<b>Voice resumes</b><i>+1,300 ms</i></div>
+  <div id="rows" role="group" aria-label="Late corrections by call number"></div>
+  <figcaption class="desktop">Each row is one call. Zero marks the first new speech frame in each run. Choose a row or use the arrow keys to inspect it.</figcaption>
+ </figure>
+ <section aria-label="Selected call">
+  <div class="sheet">
+   <div class="case"><div id="selected"><button id="prev" aria-label="Previous call">←</button><b id="number"></b><button id="next" aria-label="Next call">→</button></div><span id="ruling" class="ruling"></span></div>
+   <p id="who" class="mono"></p>
+   <blockquote id="spoken"></blockquote>
+   <div class="tabs">
+    <button id="toggle" aria-pressed="false"><i aria-hidden="true"></i>Swap timing</button>
+    <span class="mono" id="mode">Recorded</span>
+   </div>
+   <div aria-live="polite" aria-atomic="true">
+    <div class="outcomes" id="outcomes"></div>
+    <div id="mini" class="mobile" aria-hidden="true"></div><p id="why"></p>
+   </div>
+   <details>
+    <summary>Recorded events in milliseconds</summary>
+    <table id="times">
+     <thead><tr><th>From call start</th><th>tiny.en</th><th>small.en</th></tr></thead>
+     <tbody></tbody>
+    </table>
+    <div id="words"></div>
+    <p class="rawlinks" id="rawlinks"></p><p>Each clock tracks one run. A result time means the agent collected a transcript, which can be later than the decoder finished.</p>
+   </details>
+  </div>
+  <div class="timesheet">
+   <h2>What does the swap test?</h2>
+   <p class="note">Keep each model’s decoded actions and speech frames fixed. Give each result the other model’s arrival frame. Reapplying the same booking rule reverses all 21 disagreements. The other 123 calls stay unchanged.</p>
+  </div>
+ </section>
+</main>
+<section class="methods">
+ <div><h2>Check the timing</h2>
+  <p>144 paired calls · 288 event logs · No real rides</p>
+  <button id="download">Download the 24 pairs ↓</button>
+ </div>
+ <div><b>The booking rule</b>
+  <p>After 16 quiet frames, Whisper gets the audio so far. The guard waits at least 35 quiet frames, or 1.12 seconds. More speech cancels a pending answer. Once booked, the ride is final.</p>
+  <p>The 24 calls here add a 1.5-second gap before a correction. Both systems missed calls 009, 010 and 141. Both got all 120 calls outside this group right.</p>
+ </div>
+ <div><b>What the evidence supports</b>
+  <p>Within each pair, audio, speech boundaries and decoded actions matched at every requested input length. Full sets of transcripts matched word for word in 112 pairs. Changing only result timing reproduces the decision changes under this rule.</p>
+  <p>This is a calculation on recorded CPU events. It cannot predict a new run or establish how often callers change their minds.</p>
+  <p>From the source folder, run <code>python3 timing/crossing.py</code>.</p>
+ </div>
+</section>
+<noscript>Please enable JavaScript to select a call or compare its recorded timings.</noscript>
+<script id="pairData" type="application/json">{"counts":{"changed":21,"changedOutsideLate":0,"exactTexts":112,"fastErrors":24,"immediateErrors":96,"pairs":144,"requests":288,"slowErrors":3},"rows":[{"case":9,"changed":false,"frame":96,"noisy":false,"request":61,"small":{"action":"Tuesday","commit":2816495,"commitFrame":88,"final":"Send a car on Tuesday. Sorry, I need Thursday.","first":2816478,"firstFrame":88,"resume":3072267,"text":"Send a car on Tuesday.","used":61},"start":"Tuesday","swapSmall":"Tuesday","swapTiny":"Tuesday","target":"Thursday","tiny":{"action":"Tuesday","commit":2560164,"commitFrame":80,"final":"Send a car on Tuesday. Sorry, I need Thursday.","first":2080410,"firstFrame":65,"resume":3072154,"text":"Send a car on Tuesday.","used":61},"voice":"Bella"},{"case":10,"changed":false,"frame":96,"noisy":true,"request":61,"small":{"action":"Tuesday","commit":2816295,"commitFrame":88,"final":"Send a car on Tuesday. Sorry, I need Thursday.","first":2816285,"firstFrame":88,"resume":3072348,"text":"Send a call on Tuesday.","used":61},"start":"Tuesday","swapSmall":"Tuesday","swapTiny":"Tuesday","target":"Thursday","tiny":{"action":"Tuesday","commit":2560183,"commitFrame":80,"final":"Send a car on Tuesday. Sorry, I need Thursday.","first":2080342,"firstFrame":65,"resume":3072211,"text":"Send a car on Tuesday.","used":61},"voice":"Bella"},{"case":21,"changed":true,"frame":104,"noisy":false,"request":70,"small":{"action":"Monday","commit":6016333,"commitFrame":188,"final":"Can I get a ride for Saturday? No, make that Monday.","first":3456557,"firstFrame":108,"resume":3328506,"text":"Can I get a ride for Saturday?","used":154},"start":"Saturday","swapSmall":"Saturday","swapTiny":"Monday","target":"Monday","tiny":{"action":"Saturday","commit":2848258,"commitFrame":89,"final":"Can I get a ride for Saturday? No, make that Monday.","first":2368396,"firstFrame":74,"resume":3328241,"text":"Can I get a ride for Saturday?","used":70},"voice":"Bella"},{"case":22,"changed":true,"frame":103,"noisy":true,"request":69,"small":{"action":"Monday","commit":5984357,"commitFrame":187,"final":"Can I get a ride for Saturday? No, make that Monday.","first":3488572,"firstFrame":109,"resume":3296780,"text":"Can I get a ride for Saturday?","used":153},"start":"Saturday","swapSmall":"Saturday","swapTiny":"Monday","target":"Monday","tiny":{"action":"Saturday","commit":2816303,"commitFrame":88,"final":"Can I get a ride for Saturday? No, make that Monday.","first":2336359,"firstFrame":73,"resume":3296444,"text":"Can I get a ride for Saturday?","used":69},"voice":"Bella"},{"case":33,"changed":true,"frame":100,"noisy":false,"request":67,"small":{"action":"Sunday","commit":5472543,"commitFrame":171,"final":"Please pick me up on Friday. I meant Sunday.","first":3200809,"firstFrame":100,"resume":3200740,"text":"Please pick me up on Friday.","used":138},"start":"Friday","swapSmall":"Friday","swapTiny":"Sunday","target":"Sunday","tiny":{"action":"Friday","commit":2752199,"commitFrame":86,"final":"Please pick me up on Friday. I'm in Sunday.","first":2272347,"firstFrame":71,"resume":3200184,"text":"Please pick me up on Friday.","used":67},"voice":"Bella"},{"case":34,"changed":true,"frame":99,"noisy":true,"request":65,"small":{"action":"Sunday","commit":5408252,"commitFrame":169,"final":"Please pick me up on Friday. I meant Sunday.","first":3200615,"firstFrame":100,"resume":3168677,"text":"Please pick me up on Friday.","used":136},"start":"Friday","swapSmall":"Friday","swapTiny":"Sunday","target":"Sunday","tiny":{"action":"Friday","commit":2688204,"commitFrame":84,"final":"Please pick me up on Friday. I meant Sunday.","first":2208280,"firstFrame":69,"resume":3168182,"text":"Please pick me up on Friday.","used":65},"voice":"Bella"},{"case":45,"changed":true,"frame":97,"noisy":false,"request":64,"small":{"action":"Thursday","commit":5824568,"commitFrame":182,"final":"Send a car on Tuesday. Sorry I need Thursday.","first":3200473,"firstFrame":100,"resume":3104537,"text":"Send a car on Tuesday.","used":149},"start":"Tuesday","swapSmall":"Tuesday","swapTiny":"Thursday","target":"Thursday","tiny":{"action":"Tuesday","commit":2656169,"commitFrame":83,"final":"Send a car on Tuesday. Sorry I need Thursday.","first":2208200,"firstFrame":69,"resume":3104160,"text":"Send a car on Tuesday.","used":64},"voice":"Adam"},{"case":46,"changed":true,"frame":96,"noisy":true,"request":64,"small":{"action":"Thursday","commit":5824240,"commitFrame":182,"final":"Send a car on Tuesday. Sorry, I need Thursday.","first":3232694,"firstFrame":101,"resume":3072543,"text":"Send a car on Tuesday.","used":149},"start":"Tuesday","swapSmall":"Tuesday","swapTiny":"Thursday","target":"Thursday","tiny":{"action":"Tuesday","commit":2656212,"commitFrame":83,"final":"Send a car on Tuesday. Sorry I need Thursday.","first":2176290,"firstFrame":68,"resume":3072199,"text":"Send a car on Tuesday.","used":64},"voice":"Adam"},{"case":57,"changed":true,"frame":102,"noisy":false,"request":70,"small":{"action":"Monday","commit":5856521,"commitFrame":183,"final":"Can I get a ride for Saturday? No, make that Monday.","first":4001427,"firstFrame":125,"resume":3264654,"text":"Can I get a ride for Saturday?","used":150},"start":"Saturday","swapSmall":"Saturday","swapTiny":"Monday","target":"Monday","tiny":{"action":"Saturday","commit":2848688,"commitFrame":89,"final":"Can I get a ride for Saturday? No, make that Monday.","first":2432405,"firstFrame":76,"resume":3264395,"text":"Can I get a ride for Saturday?","used":70},"voice":"Adam"},{"case":58,"changed":true,"frame":102,"noisy":true,"request":70,"small":{"action":"Monday","commit":5856282,"commitFrame":183,"final":"Can I get a ride for Saturday? No, make that Monday.","first":4128682,"firstFrame":129,"resume":3265215,"text":"Can I get a ride for Saturday?","used":150},"start":"Saturday","swapSmall":"Saturday","swapTiny":"Monday","target":"Monday","tiny":{"action":"Saturday","commit":2848668,"commitFrame":89,"final":"Can I get a ride for Saturday? No, make that Monday.","first":2464695,"firstFrame":77,"resume":3264156,"text":"Can I get a ride for Saturday?","used":70},"voice":"Adam"},{"case":69,"changed":true,"frame":101,"noisy":false,"request":69,"small":{"action":"Sunday","commit":5504557,"commitFrame":172,"final":"Please pick me up on Friday. I meant Sunday.","first":3360924,"firstFrame":105,"resume":3232857,"text":"Please pick me up on Friday.","used":142},"start":"Friday","swapSmall":"Friday","swapTiny":"Sunday","target":"Sunday","tiny":{"action":"Friday","commit":2816260,"commitFrame":88,"final":"Please pick me up on Friday. I meant Sunday.","first":2336345,"firstFrame":73,"resume":3232288,"text":"Please pick me up on Friday.","used":69},"voice":"Adam"},{"case":70,"changed":true,"frame":101,"noisy":true,"request":69,"small":{"action":"Sunday","commit":5504208,"commitFrame":172,"final":"Please pick me up on Friday. I meant Sunday.","first":3552812,"firstFrame":111,"resume":3232495,"text":"Please pick me up on Friday.","used":142},"start":"Friday","swapSmall":"Friday","swapTiny":"Sunday","target":"Sunday","tiny":{"action":"Friday","commit":2816325,"commitFrame":88,"final":"Please pick me up on Friday. I meant Sunday.","first":2368351,"firstFrame":74,"resume":3232154,"text":"Please pick me up on Friday.","used":69},"voice":"Adam"},{"case":81,"changed":true,"frame":112,"noisy":false,"request":77,"small":{"action":"Thursday","commit":6624396,"commitFrame":207,"final":"Send a car on Tuesday. Sorry, I need Thursday.","first":3872696,"firstFrame":121,"resume":3584926,"text":"Send a car on Tuesday.","used":176},"start":"Tuesday","swapSmall":"Tuesday","swapTiny":"Thursday","target":"Thursday","tiny":{"action":"Tuesday","commit":3072208,"commitFrame":96,"final":"Send a car on Tuesday. Sorry I need Thursday.","first":2592393,"firstFrame":81,"resume":3584157,"text":"Send a car on Tuesday.","used":77},"voice":"Isabella"},{"case":82,"changed":true,"frame":112,"noisy":true,"request":77,"small":{"action":"Thursday","commit":6496523,"commitFrame":203,"final":"Send a car on Tuesday Sorry, I need Thursday","first":3936377,"firstFrame":123,"resume":3584618,"text":"Send a car on Tuesday.","used":172},"start":"Tuesday","swapSmall":"Tuesday","swapTiny":"Thursday","target":"Thursday","tiny":{"action":"Tuesday","commit":3072134,"commitFrame":96,"final":"Send a car on Tuesday. Sorry I need Thursday.","first":2592165,"firstFrame":81,"resume":3584127,"text":"Send a car on Tuesday.","used":77},"voice":"Isabella"},{"case":93,"changed":true,"frame":114,"noisy":false,"request":80,"small":{"action":"Monday","commit":6656263,"commitFrame":208,"final":"Can I get a ride for Saturday? No, make that Monday.","first":4000655,"firstFrame":125,"resume":3648518,"text":"Can I get a ride for Saturday?","used":176},"start":"Saturday","swapSmall":"Saturday","swapTiny":"Monday","target":"Monday","tiny":{"action":"Saturday","commit":3168192,"commitFrame":99,"final":"Can I get a ride for Saturday? No, make that Monday.","first":2752357,"firstFrame":86,"resume":3648128,"text":"Can I get a ride for Saturday?","used":80},"voice":"Isabella"},{"case":94,"changed":true,"frame":114,"noisy":true,"request":81,"small":{"action":"Monday","commit":6816395,"commitFrame":213,"final":"Can I get a ride for Saturday? No, make that Monday.","first":3904382,"firstFrame":122,"resume":3648788,"text":"Can I get a ride for Saturday?","used":176},"start":"Saturday","swapSmall":"Saturday","swapTiny":"Monday","target":"Monday","tiny":{"action":"Saturday","commit":3200162,"commitFrame":100,"final":"Can I get a ride for Saturday? No, make that Monday.","first":2752286,"firstFrame":86,"resume":3648164,"text":"Can I get a ride for Saturday?","used":81},"voice":"Isabella"},{"case":105,"changed":true,"frame":112,"noisy":false,"request":78,"small":{"action":"Sunday","commit":7301722,"commitFrame":210,"final":"Please pick me up on Friday. I meant Sunday.","first":4673047,"firstFrame":146,"resume":3585105,"text":"Please pick me up on Friday.","used":164},"start":"Friday","swapSmall":"Friday","swapTiny":"Sunday","target":"Sunday","tiny":{"action":"Friday","commit":3104140,"commitFrame":97,"final":"Please pick me up on Friday. I meant Sunday.","first":2624206,"firstFrame":82,"resume":3584143,"text":"Please pick me up on Friday.","used":78},"voice":"Isabella"},{"case":106,"changed":true,"frame":112,"noisy":true,"request":78,"small":{"action":"Sunday","commit":7248064,"commitFrame":210,"final":"Please pick me up on Friday. I meant Sunday.","first":4800726,"firstFrame":150,"resume":3585813,"text":"Please pick me up on Friday.","used":160},"start":"Friday","swapSmall":"Friday","swapTiny":"Sunday","target":"Sunday","tiny":{"action":"Friday","commit":3104308,"commitFrame":97,"final":"Please pick me up on Friday. I meant Sunday.","first":2656236,"firstFrame":83,"resume":3584177,"text":"Please pick me up on Friday.","used":78},"voice":"Isabella"},{"case":117,"changed":true,"frame":121,"noisy":false,"request":86,"small":{"action":"Thursday","commit":6976183,"commitFrame":218,"final":"Send a car on Tuesday. Sorry, I need Thursday.","first":3936943,"firstFrame":123,"resume":3872969,"text":"Send a car on Tuesday.","used":187},"start":"Tuesday","swapSmall":"Tuesday","swapTiny":"Thursday","target":"Thursday","tiny":{"action":"Tuesday","commit":3360229,"commitFrame":105,"final":"Send a car on Tuesday. Sorry, I need Thursday.","first":2881110,"firstFrame":90,"resume":3872152,"text":"Send a car on Tuesday.","used":86},"voice":"George"},{"case":118,"changed":true,"frame":121,"noisy":true,"request":86,"small":{"action":"Thursday","commit":6944214,"commitFrame":217,"final":"Send a car on Tuesday. Sorry, I need Thursday.","first":4001204,"firstFrame":125,"resume":3872806,"text":"Send a car on Tuesday.","used":187},"start":"Tuesday","swapSmall":"Tuesday","swapTiny":"Thursday","target":"Thursday","tiny":{"action":"Tuesday","commit":3360146,"commitFrame":105,"final":"Send a car on Tuesday. Sorry, I need Thursday.","first":2880200,"firstFrame":90,"resume":3872322,"text":"Send a car on Tuesday.","used":86},"voice":"George"},{"case":129,"changed":true,"frame":119,"noisy":false,"request":86,"small":{"action":"Monday","commit":6880848,"commitFrame":215,"final":"Can I get a ride for Saturday? No, make that Monday.","first":4096469,"firstFrame":128,"resume":3808915,"text":"Can I get a ride for Saturday?","used":179},"start":"Saturday","swapSmall":"Saturday","swapTiny":"Monday","target":"Monday","tiny":{"action":"Saturday","commit":3360212,"commitFrame":105,"final":"Can I get a ride for Saturday? No, make that Monday.","first":2912454,"firstFrame":91,"resume":3808258,"text":"Can I get a ride for Saturday?","used":86},"voice":"George"},{"case":130,"changed":true,"frame":119,"noisy":true,"request":86,"small":{"action":"Monday","commit":7106544,"commitFrame":222,"final":"Can I get a ride for Saturday? No, make that Monday.","first":3904212,"firstFrame":122,"resume":3808179,"text":"Can I get a ride for Saturday?","used":178},"start":"Saturday","swapSmall":"Saturday","swapTiny":"Monday","target":"Monday","tiny":{"action":"Saturday","commit":3360218,"commitFrame":105,"final":"Can I get a ride for Saturday? No, make that Monday.","first":2912239,"firstFrame":91,"resume":3808181,"text":"Can I get a ride for Saturday?","used":86},"voice":"George"},{"case":141,"changed":false,"frame":119,"noisy":false,"request":87,"small":{"action":"Friday","commit":3776387,"commitFrame":118,"final":"Please pick me up on Friday. I meant Sunday.","first":3776374,"firstFrame":118,"resume":3808348,"text":"Please pick me up on Friday.","used":87},"start":"Friday","swapSmall":"Friday","swapTiny":"Friday","target":"Sunday","tiny":{"action":"Friday","commit":3392205,"commitFrame":106,"final":"Please pick me up on Friday. I meant Sunday.","first":2944352,"firstFrame":92,"resume":3808414,"text":"Please pick me up on Friday.","used":87},"voice":"George"},{"case":142,"changed":true,"frame":119,"noisy":true,"request":86,"small":{"action":"Sunday","commit":6368411,"commitFrame":199,"final":"Please pick me up on Friday. I meant Sunday.","first":3968720,"firstFrame":124,"resume":3808979,"text":"Please pick me up on Friday.","used":171},"start":"Friday","swapSmall":"Friday","swapTiny":"Sunday","target":"Sunday","tiny":{"action":"Friday","commit":3360161,"commitFrame":105,"final":"Please pick me up on Friday. I meant Sunday.","first":2912296,"firstFrame":91,"resume":3808267,"text":"Please pick me up on Friday.","used":86},"voice":"George"}]}</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const {rows}=JSON.parse($('pairData').textContent)
+const digits=n=>String(n).padStart(3,'0')
+const offset=n=>Math.abs(n)<1000?Math.abs(n)+' µs':Math.round(Math.abs(n)/1000).toLocaleString('en-US')+' ms'
+const shift=x=>100*(x+650000)/1950000+'%'
+const node=(kind,body,cls)=>{const e=document.createElement(kind);if(body!==undefined)e.textContent=body;if(cls)e.className=cls;return e}
+const lines={Tuesday:'Sorry, I need Thursday.',Saturday:'No, make that Monday.',Friday:'I meant Sunday.'}
+const openers={Tuesday:'Send a car on Tuesday.',Saturday:'Can I get a ride for Saturday?',Friday:'Please pick me up on Friday.'}
+let idx=2, swapped=false
+for (const [i,r] of rows.entries()){
+ const b=node('button',undefined,'row'+(r.changed?'':' fail'))
+ b.type='button'
+ const id=digits(r.case),left=r.tiny.commit-r.tiny.resume,right=r.small.first-r.small.resume
+ b.setAttribute('aria-label','Call '+id+'. tiny booked '+offset(left)+' before speech. small first result '+offset(right)+(right<0?' before':' after')+'. '+(r.changed?'Different decisions.':'Both wrong.'))
+ const lab=node('span',id,'label'),bar=node('span',undefined,'bar')
+ lab.append(node('small',r.changed?'✓':'×'))
+ const join=node('i',undefined,'join'),d=node('i',undefined,'diamond'),dot=node('i',undefined,r.changed?'circle':'cross')
+ join.style.left=d.style.left=shift(left)
+ join.style.width=100*(right-left)/1950000+'%'
+ dot.style.left=shift(right);bar.append(join,d,dot);b.append(lab,bar)
+ b.onclick=()=>select(i)
+ b.onkeydown=e=>{
+  const step=matchMedia('(max-width:810px)').matches?6:1
+  const jump={ArrowLeft:-1,ArrowRight:1,ArrowUp:-step,ArrowDown:step,Home:-i,End:rows.length-1-i}[e.key]
+  if(jump===undefined)return
+  e.preventDefault();select(i+jump);$('rows').children[idx].focus()
+ }
+ $('rows').append(b)
+}
+function renderDecision(){
+ const r=rows[idx],s=r.small,t=r.tiny
+ $('toggle').setAttribute('aria-pressed',String(swapped))
+ $('mini').hidden=swapped
+ $('mode').textContent=swapped?'Calculated':'Recorded'
+ $('outcomes').replaceChildren()
+ for(const [name,out] of [['tiny.en',swapped?r.swapTiny:t.action],['small.en',swapped?r.swapSmall:s.action]]){
+  const ok=out===r.target,p=node('div',undefined,'outcome'+(ok?'':' err'))
+  p.append(node('div',name,'mono'),node('b',out),node('span',ok?'✓ Correct day':'× Wrong day','status'))
+  $('outcomes').append(p)
+ }
+ if(swapped){
+  $('why').textContent=r.changed?'When its results arrive later, tiny.en discards '+r.start+' and books '+r.target+'. With the earlier ones, small.en books '+r.start+' before the correction. Only result timing changed.':'Both first answers still reach the guard before the correction. Even with the timing exchanged, both systems book '+r.start+' instead of '+r.target+'.'
+ } else{
+  const a='tiny.en booked '+offset(t.commit-t.resume)+' before speech resumed. '
+  const b=r.changed?(s.firstFrame===r.frame?'On frame '+r.frame+', small.en detected speech first. It collected the old answer '+offset(s.first-s.resume)+' later, in that same frame, and discarded it.':'small.en received the first answer '+offset(s.first-s.resume)+' after speech resumed, discarded it and waited for the correction.'):'small.en also booked too soon, by '+offset(s.commit-s.resume)+'. Both systems eventually heard '+r.target+', after the bookings were final.'
+  $('why').textContent=a+b
+ }
+}
+function select(i){
+ idx=(i+rows.length)%rows.length; swapped=false
+ const r=rows[idx]
+ for(const [j,b] of Array.from($('rows').children).entries()){
+  b.setAttribute('aria-pressed',String(j===idx)); b.tabIndex=j===idx?0:-1
+ }
+ const axis=document.querySelector('figure .axis').cloneNode(true)
+ axis.querySelector('b').textContent='Speech'
+ const bar=$('rows').children[idx].querySelector('.bar').cloneNode(true)
+ const key=node('div',undefined,'key')
+ const left=node('span'),right=node('span')
+ left.append(node('i',undefined,'diamond'),'tiny.en booked')
+ right.append(node('i',undefined,r.changed?'circle':'cross'),'small.en first result')
+ key.append(left,right)
+ $('mini').replaceChildren(axis,bar,key)
+ $('rawlinks').replaceChildren()
+ if(location.protocol!=='file:'){
+  for(const [folder,model] of [['faster','tiny.en'],['proof','small.en']]){
+   const a=node('a',model+' trace ↗')
+   a.href='timing/'+folder+'/'+digits(r.case)+'.json'
+   if(folder==='proof')$('rawlinks').append(' · ')
+   $('rawlinks').append(a)
+  }
+ }
+ $('number').textContent='Call '+digits(r.case)
+ $('who').textContent=r.voice+' · '+(r.noisy?'Added noise':'Clean')+' · Synthetic script'
+ $('ruling').textContent=r.changed?'Different days':'Both wrong'
+ $('ruling').classList.toggle('err',!r.changed)
+ $('spoken').replaceChildren(node('div','“'+openers[r.start]+'”'),node('span','“'+lines[r.start]+'”'))
+ $('miss').textContent=r.changed?'Both missed ↗':'Show a split ↗'
+ const body=$('times').tBodies[0]
+ body.replaceChildren()
+ for(const [k,label] of [['first','First result'],['resume','Voice resumes'],['commit','Booked']]){
+  const tr=node('tr')
+  tr.append(node('th',label),node('td',(r.tiny[k]/1000).toFixed(3)),node('td',(r.small[k]/1000).toFixed(3)))
+  body.append(tr)
+ }
+ const same=r.tiny.text===r.small.text
+ $('words').replaceChildren(node('p','Both first requests used '+r.request+' frames. Speech resumed on frame '+r.frame+'.'))
+ if(same)$('words').append(node('p','Both first transcripts read “'+r.tiny.text+'”'))
+ else $('words').append(node('p','First transcripts differed. tiny.en heard “'+r.tiny.text+'” and small.en heard “'+r.small.text+'”'))
+ $('words').append(node('p','Final tiny.en transcript · “'+r.tiny.final+'”'),node('p','Final small.en transcript · “'+r.small.final+'”'))
+ renderDecision()
+}
+$('miss').onclick=()=>select(rows[idx].changed?0:2)
+$('next').onclick=()=>select(idx+1)
+$('prev').onclick=()=>select(idx-1)
+$('toggle').onclick=()=>{swapped=!swapped;renderDecision()}
+$('download').onclick=()=>{
+ const data=new Blob([JSON.stringify({unit:'microseconds',frames:'32 ms',rows},null,2)],{type:'application/json'})
+ const a=node('a');a.download='halfbeat-late-calls.json';a.href=URL.createObjectURL(data);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+if(location.protocol==='file:')$('back').replaceWith(node('span','Timing study','eyebrow'))
+select(idx)
+</script>
+</html>
