@@ -25,6 +25,16 @@ python3 timing/release.py --frames 51 --budget 1700  # exits 0, passes in replay
 
 The replay reuses recorded speech boundaries and recognition timing. The wait limits are examples. Inspect [the calculation, its assumptions and the timing bounds](timing/RELEASE.md) before trying your own limits. Test any proposed release on fresh calls.
 
+### What happened on 128 new calls?
+
+[Try the new cases](https://aliiqbal24.github.io/halfbeat-lab/fresh.html) · [Watch the follow-up · 54 seconds](fresh.mp4) · [Transcript](fresh.txt) · [Verify the result](timing/wait/README.md)
+
+**Hold the release.** We froze the candidate and the new test design before generating new audio. We ran both policies on the same live stream of speech recognition results. A 512 ms longer guard fixed 17 decisions and broke none in this set. It still made 48 wrong bookings and four unnecessary holds. The 95th percentile wait on 32 finished requests rose from 1,121 ms to 1,633 ms.
+
+Hear [010](https://aliiqbal24.github.io/halfbeat-lab/fresh.html#call-010) and [011](https://aliiqbal24.github.io/halfbeat-lab/fresh.html#call-011) together. Adding 570 ms of silence flips the new guard from Saturday to Monday. In [025](https://aliiqbal24.github.io/halfbeat-lab/fresh.html#call-025), the rule books Monday even with the exact written request for Saturday. Spending more time on the same rule cannot repair that mistake.
+
+Run `python3 timing/wait/audit.py` for the evidence or add `--gate` for a failing release check. Run `python3 -m unittest discover -s timing/wait` separately. The 128 fresh calls are targeted stress cases. Keep their results separate from the first 144 calls. The follow-up film reconstructs three synthetic calls with their logged timestamps, Kokoro narration and illustrative sound effects.
+
 ## What changed when the models disagreed?
 
 [Explore the 21 disagreements](https://aliiqbal24.github.io/halfbeat-lab/crossing.html) and the three late corrections both systems missed. On each disagreement the opening transcripts matched. The quicker system committed before speech resumed. The slower system received its first result after detecting renewed speech. Call 033 turns on event order within one 32 ms frame.

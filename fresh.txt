@@ -1,0 +1,23 @@
+Halfbeat · Would you ship it?
+
+In replay, we found a setting
+that got all 144 calls right.
+So we froze it.
+And tried 128 new calls.
+[Caller] A taxi for Monday morning, please.
+Actually, switch that to Saturday.
+Same words. Let’s stretch the pause.
+[Caller] A taxi for Monday morning, please.
+Actually, switch that to Saturday.
+Too late. It already booked Monday.
+And sometimes, we could wait all day.
+[Caller] A taxi for Monday morning, please.
+Make it Saturday, not Monday.
+Every word is there.
+Our rule picked the last day it heard.
+Giving the agent half a second longer
+helped on 17 calls.
+52 decisions were still wrong.
+Would you ship it?
+
+In calls 010, 011 and 025, the mock tool booked Saturday, Monday and Monday. The caller wanted Saturday in all three. Of 128 new synthetic cases, 48 ended with a wrong booking as the first decision and four with an unnecessary hold. Both settings failed the release check.
