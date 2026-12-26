@@ -1,0 +1,77 @@
+WEBVTT
+
+1
+00:00:00.215 --> 00:00:01.895
+In replay, we found a setting
+
+2
+00:00:01.895 --> 00:00:05.016
+that got all 144 calls right.
+
+3
+00:00:05.373 --> 00:00:06.733
+So we froze it.
+
+4
+00:00:06.733 --> 00:00:09.244
+And tried 128 new calls.
+
+5
+00:00:09.617 --> 00:00:11.527
+[Caller] A taxi for Monday morning, please.
+
+6
+00:00:12.769 --> 00:00:14.649
+Actually, switch that to Saturday.
+
+7
+00:00:17.440 --> 00:00:19.671
+Same words. Let’s stretch the pause.
+
+8
+00:00:19.950 --> 00:00:21.860
+[Caller] A taxi for Monday morning, please.
+
+9
+00:00:23.672 --> 00:00:25.552
+Actually, switch that to Saturday.
+
+10
+00:00:26.773 --> 00:00:28.910
+Too late. It already booked Monday.
+
+11
+00:00:29.407 --> 00:00:31.721
+And sometimes, we could wait all day.
+
+12
+00:00:32.050 --> 00:00:33.960
+[Caller] A taxi for Monday morning, please.
+
+13
+00:00:34.852 --> 00:00:36.592
+Make it Saturday, not Monday.
+
+14
+00:00:39.207 --> 00:00:40.487
+Every word is there.
+
+15
+00:00:40.487 --> 00:00:42.661
+Our rule picked the last day it heard.
+
+16
+00:00:43.240 --> 00:00:45.440
+Giving the agent half a second longer
+
+17
+00:00:45.440 --> 00:00:47.452
+helped on 17 calls.
+
+18
+00:00:47.873 --> 00:00:50.087
+52 decisions were still wrong.
+
+19
+00:00:50.707 --> 00:00:51.844
+Would you ship it?

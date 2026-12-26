@@ -132,6 +132,8 @@ footer{padding-top:18px;border-top:1px solid var(--line);font-size:14px;flex-wra
  #value{font-size:29px}
  #bars{gap:1.5px}
 }
+.followup{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;font-size:16px;line-height:1.5;padding:15px 19px;margin:20px auto 0;background:#e2eee0;border-radius:16px;color:#142b26}
+.followup a{font-weight:750;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -170,6 +172,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);font-size:14px;flex-wra
 </section>
 </div>
 <noscript>Enable JavaScript to explore these recorded traces. At the original 1,120 ms setting, tiny.en missed 24 bookings and small.en missed three.</noscript>
+<aside class="followup"><strong>How did 1,632 ms hold up?</strong> <a id="fresh" href="fresh.html">Hear the 128 new calls ↗</a></aside>
 <p class="caption">Wait measured on 24 finished requests · Ranges show calculated alternatives</p>
 <details>
 <summary id="caseTitle">Which calls went wrong?</summary>
@@ -182,7 +185,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);font-size:14px;flex-wra
 <p>We streamed 144 scripted calls to each recognizer. A guard drops outdated results as soon as speech resumes. Here, we change only the minimum quiet time before it commits. Speech detection, recognition and the returned words stay fixed. Each bar represents one setting, spaced 32 ms apart. Each chart scales to its own highest error count. The selected bar appears in white.</p>
 <p>We measured the 35-frame setting on a CPU. The replay reproduced all 288 recorded first decisions, their audio requests and their decision frames. Other settings are calculations on those recordings. A range spans the earliest and latest possible action times in each recorded frame, including processing after the audio ended. The limits use unrounded data.</p>
 <p>The clock starts at the end of the last frame classified as speech. We sort the 24 completed requests with no continuation and take the 23rd shortest delay. This includes recognition. It is different from the extra wait compared with immediate booking.</p>
-<p>The two wait limits are examples. The same 12 openings recur across scripted variations. Even a perfect score here needs another test with fresh calls and an independently chosen limit before use in a dispatch system.</p>
+<p>The two wait limits are examples. The same 12 openings recur across scripted variations. We checked 1,632 ms on new synthetic calls. Both studies use mock tools. Neither establishes performance on customer requests.</p>
 </details>
 <details>
 <summary>Reproduce this decision offline</summary>
@@ -213,6 +216,7 @@ for(const a of document.querySelectorAll('a[href^="index.html"]')){
  a.href=hasCase?backTo(launchCase,launchModel,'results'):home
 }
 document.querySelector('footer a').href='crossing.html'+(hasCase?'?call='+digits(launchCase)+'&model='+launchModel+(fromPortable?'&portable=1':''):'')
+$('fresh').href='fresh.html'+location.search
 let model='tiny.en',frames=35,limit=1200
 function draw(){
  const points=data[model],row=points[frames-16], observed=frames===35
@@ -242,7 +246,7 @@ function draw(){
  if(model==='small.en'){
    note=errors?'Some callers changed their minds too late. Even the shortest guard misses the wait limit on this recognizer.':'No wrong days here. The slower recognizer still takes too long on finished requests, regardless of the guard.'
  }else if(hit){
-   note='This setting clears the looser limit in replay. Test it on fresh calls before using it to book a ride.'
+   note='This passes in replay. We tested 1,632 ms again on new calls. It missed 52 decisions.'
  }else if(uncertain){
    note='The estimated wait spans the limit. A more precise measurement would be needed. Try “Zero errors” for a shorter wait.'
  }else if(!errors){

@@ -50,3 +50,9 @@ python3 -m unittest discover -s timing
 - The wait clock starts at the audio boundary of the final speech-positive frame. It includes recognition. At 35 frames we use the observed action time. For other settings, the lower bound is the later of result availability and delivery of the eligible frame. The upper bound is the next frame delivery, or the recorded end of processing for the final frame. This preserves decoder work after audio delivery ends. The interval assumes the same processing schedule and measures timing uncertainty within a frame. It is not a confidence interval.
 - Sort the waits for the 24 finished controls and take the 23rd value. For replayed settings, apply that rule to each end of the interval. The selected setting passes only if all actions are correct and the unrounded upper bound meets the limit. Exit 1 covers a miss or uncertainty. Invalid receipts or arguments produce exit 2.
 - The check reads a fixed study with 12 distinct opening recordings and deliberately difficult corrections. It does not run a new recognizer, deploy an agent or predict field performance. Use the [callback harness](README.md) for a separate local integration test. Keep live booking tools disconnected.
+
+## Did the best replay setting work again?
+
+[Listen to the new calls](https://aliiqbal24.github.io/halfbeat-lab/fresh.html) · [Audit the recorded test](wait/README.md)
+
+We selected tiny.en at 51 frames, kept the 1.7 s example limit and fixed the next test before generating its audio. On 128 fresh synthetic requests it missed 52 first decisions. The earlier passing exit code refers only to the replay. Use `python3 timing/wait/audit.py --gate` for the new recording. It exits 1.
