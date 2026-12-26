@@ -12,6 +12,19 @@ A caller requests a car for Tuesday. A pause. “Sorry, I need Thursday.” A vo
 2. **009.** Choose “Show a late miss.” A 1.5-second pause defeats both policies. Even the guarded agent committed before the correction.
 3. **021.** Use “Compare call 021” under Results. Switch between small.en and tiny.en. Both models ultimately hear Monday. The faster model committed Saturday before the speaker could correct it.
 
+## What changed when the models disagreed?
+
+[Explore the 21 disagreements](crossing.html) and the three late corrections both systems missed. On each disagreement the opening transcripts matched. The quicker system committed before speech resumed. The slower system received its first result after detecting renewed speech. Call 033 turns on event order within one 32 ms frame.
+
+An independent replay swaps the recorded arrival frames while holding speech boundaries, requested audio and interpreted actions fixed. That reverses all 21 disagreements. The replay uses saved results. It does not re-run speech recognition or establish how often this would happen on live calls.
+
+Run with Python 3.11+ from the repository root. No dependencies or downloads are needed.
+
+```sh
+python3 timing/crossing.py
+python3 -m unittest discover -s timing -p test_crossing.py
+```
+
 ## What ran
 
 We streamed 144 synthetic English calls through two local recognizers, each with the same two sandbox policies. Input, speech boundaries, prefix transcripts, mock tool calls and frame timings are open for inspection. The web page plays the recordings and displays captured events. No microphone, account or model is required for the demo.
