@@ -1,0 +1,34 @@
+Send a car on Tuesday.
+Sorry, I need Thursday.
+Which day did that car just get booked for?
+Tuesday.
+Even though the final transcript says Thursday.
+Halfbeat tests what a voice agent does while you’re still talking.
+Watch the pause.
+Half a second of quiet sends the first part to Whisper.
+The caller starts again.
+But the first result is still on its way.
+When it arrives, one agent books Tuesday.
+The other throws out that stale result,
+waits, and books Thursday.
+Now listen to a late correction.
+Can I get a ride for Saturday?
+No, make that Monday.
+Two models. Both hear Monday.
+Only the faster one books Saturday.
+It acted before the caller changed her mind.
+We streamed 144 synthetic calls to each model.
+Four voices. Six endings.
+With and without noise.
+Every final transcript gave the right action.
+Acting on the first result got 96 wrong.
+The guard cut that to three on the slower model,
+and 24 on the faster one.
+On the faster model, that extra protection
+cost nearly half a second on finished requests.
+Connect a staging agent and run the same check before you ship.
+Here, the agent sent both bookings.
+The build fails.
+No customer recordings.
+No real cars.
+Just a way to catch the wrong booking before a passenger does.

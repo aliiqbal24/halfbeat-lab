@@ -1,60 +1,55 @@
 # Halfbeat
 
-[Hear the same ride booked two ways](https://aliiqbal24.github.io/halfbeat-lab/) · [Watch the film](https://aliiqbal24.github.io/halfbeat-lab/demo.mp4) · [English transcript](captions.vtt) · [Experiment data](vad.json) · [Run the tests](src/test.cjs)
+[Watch the film](story.mp4) · [Transcript](story.txt) · [Replay both decisions](https://aliiqbal24.github.io/halfbeat-lab/) · [Inspect a timed receipt](timing/proof/001.json) · [Test an agent](timing/README.md) · [Original timer study](TIMER.md)
 
-A caller asks for a ride on Tuesday, pauses, then corrects herself to Thursday. A booking agent can transcribe every word correctly and still send the car on Tuesday.
+A caller requests a car for Tuesday. A pause. “Sorry, I need Thursday.” A voice agent can get the final request right while an earlier booking has already gone through.
 
-Halfbeat is a local regression suite for one question. **When does a voice agent act before the speaker has finished?** Start with **Hear the call**, then **Hear agent input**. Use **Wait longer** and inspect the decision again. Pick a tile in the matrix to investigate another turn.
+**Halfbeat records the instant a scheduling agent calls a mock dispatch tool.** It preserves the first booking even if a later correction makes the transcript look perfect. Teams can test changes in staging before anyone calls a real customer or sends a car.
 
-## What the prototype found
+## Try three calls
 
-Six English requests × three synthetic voices × (three endings × four gaps + one control) gives 234 scripted turns. Each of the 18 openings is reused across 13 variants. A correction changes the day, a cancellation withdraws permission, and a neutral continuation leaves the booking alone. No real calls, identities or booking tools are involved.
+1. **001.** Play the call and then hear the first input alone. Open the evidence. The caller resumed speaking during recognition. One sandbox accepted the stale result and booked Tuesday. The other waited for the updated request.
+2. **009.** Choose “Show a late miss.” A 1.5-second pause defeats both policies. Even the guarded agent committed before the correction.
+3. **021.** Use “Compare call 021” under Results. Switch between small.en and tiny.en. Both models ultimately hear Monday. The faster model committed Saturday before the speaker could correct it.
 
-| Silence threshold | Wrong bookings | Correct actions | Additional timer delay on a finished request |
-| --- | ---: | ---: | ---: |
-| 500 ms | 108 | 126 | — |
-| 1,100 ms | 36 | 198 | 600 ms |
-| 1,750 ms | 0 | 234 | 1,250 ms |
+## What ran
 
-These counts come from the **simulated rule with Silero-measured pauses**. We ran Whisper tiny.en and small.en locally. Their transcripts differ but both models give the same counts with this intentionally simple weekday parser at these settings. No case at these three thresholds triggered manual review or an unwanted hold. A hold requested by the caller is a correct action.
+We streamed 144 synthetic English calls through two local recognizers, each with the same two sandbox policies. Input, speech boundaries, prefix transcripts, mock tool calls and frame timings are open for inspection. The web page plays the recordings and displays captured events. No microphone, account or model is required for the demo.
 
-The 72 fewer wrong bookings at 1,100 ms reflect the chosen gaps, language and balanced test design. They cannot estimate real incidence, accessibility outcomes or product accuracy. The timer comparison excludes recognition, network and tool latency. Waiting longer is costly. Service designers can also test reversible drafts and ask for confirmation before dispatch.
+| Recorded CPU run | Wrong first bookings | Wrong with guard | Wrong inferred from final text | Median added wait on finished calls |
+| --- | ---: | ---: | ---: | ---: |
+| Whisper small.en | 96/144 | 3/144 | 0/144 | <1 ms |
+| Whisper tiny.en | 96/144 | 24/144 | 0/144 | 448 ms |
 
-## Try your own agent
+Each policy made a decision on every call. No unnecessary holds occurred. The final-text column uses the same weekday and cancellation rule on the last decoded prefix. That comparison missed all 96 initial errors in each run.
 
-Use a sandbox without external tools or live bookings. Node 22 or later is sufficient. The harness emits 234 complete WAVs with neutral filenames. Your adapter should stream each one at its native pace, **append silence** for the tested timeout and capture the first irreversible booking. If no action fires, report a deliberate hold or an unresolved case. Do not let the tested system see the fixture labels.
+Across the 24 finished controls, the median time from the end of the last speech-positive frame to the guarded action was **1,744.4 ms with small.en** and **1,120.2 ms with tiny.en**. This includes recognition. The extra wait column measures only the difference between the policies.
 
-```sh
-node --test src/test.cjs
-node src/replay.cjs emit calls
-node src/replay.cjs reference tiny.en 500 > baseline.json
-node src/replay.cjs score baseline.json > results.json
-python3 -m http.server --bind 127.0.0.1 8080
-```
+The slower decoder often finished after the guard deadline. That left extra time for speech to resume. The faster decoder exposed the cost of waiting and still missed all 24 late corrections. Neither setting guarantees that a person is finished.
 
-Open http://127.0.0.1:8080. To score another system, replace baseline.json with an array of 234 objects. Each object contains a path from calls/manifest.json and an action such as `{"path":"clip-001.wav","action":"Thursday"}`. Actions are full English weekday names, `hold`, or `review`. Missing, duplicate and unexpected actions fail validation. The scorer reports the actual wrong commitments separately from deferrals and unnecessary holds. Review the exceptions before setting a release threshold.
+These are adversarially constructed examples with repeated phrases. They demonstrate a failure mode and the cost of a mitigation. They cannot estimate customer incidence or establish accessibility, fairness or commercial performance. The mock tools never book real rides. A deployment study would need consented recordings, independent labels and a channel for users to confirm ambiguous requests.
 
-## Reproduce
+## Run locally
 
-The static app reads [precomputed evidence](recordings.js). It recomputes the policy and all 234 grades in JavaScript as the slider moves. It never requests microphone access. Serving the folder locally keeps the demo on your device.
-
-1. The source clips are synthetic Kokoro v1.0 audio. [generate.py](src/generate.py) shows the original scripts, voices and amplitude trimming. The checked-in clips are the reference inputs. To synthesize a new set, supply the ONNX model and voices in MODEL_HOME and install FFmpeg. New generations can differ.
-2. [detect.py](src/detect.py) runs the Silero VAD bundled with faster-whisper on 16 kHz PCM, saving speech spans in samples. It examines the gap spanning the known midpoint of the injected pause. This isolates that one boundary. Internal pauses, overlapping voices and multiple corrections are outside the experiment. For example, the first 900 ms gap produces 960 ms of detected silence.
-3. [bench.py](src/bench.py) decodes each opening and full call independently on CPU with greedy English decoding, no previous context and fixed edge padding. [Tiny](tiny.en.json) and [small](small.en.json) outputs are kept verbatim apart from surrounding whitespace. No model or API key ships in the demo.
-4. If the measured silence meets or exceeds the chosen timeout, the policy reads the opening transcript. Otherwise it reads the full transcript. These are two recorded inputs, not a streaming ASR service. The [decision rule](engine.js) uses cancellation language first, then the last named weekday, otherwise review. Only the evaluator sees the expected label. The timeline's action marker is a policy illustration.
-5. Rebuild in a fresh checkout with Python 3.11 and the pinned dependencies below. Model downloads are required only to recompute the inference passes. With only the standard library, you can rebuild the browser data from existing receipts.
+Use Python 3.11+ from this directory. The static demo and audit need only the standard library.
 
 ```sh
-python -m pip install -r requirements.txt
-python src/detect.py
-python src/bench.py tiny.en
-python src/bench.py small.en
-python src/bundle.py
-node --test src/test.cjs
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-## Scope and next study
+Open [the local demo](http://127.0.0.1:8000/). In a second terminal, verify the bundled studies or run a release check against the supplied intentionally bad trace.
 
-Start with an appointment team's staging environment. Compare its baseline against a candidate release on the same recordings. Ask a service operator to inspect the disagreements, then validate on consented, representative calls with separate language, background-noise and speaking-rate slices. Check both tail latency and incorrect commitments. Synthetic speech alone cannot establish fairness. A practical next step is a paid private integration for teams that need regression reports in their deployment pipeline.
+```sh
+cd timing
+python -m unittest -v test_timing
+python audit.py --tiny
+python bridge.py check example --case 1
+```
 
-Speech generation uses [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx). Recognition and speech activity use [faster-whisper](https://github.com/SYSTRAN/faster-whisper). Manrope, Fraunces and IBM Plex Mono are bundled with their SIL OFL licenses. [Endpointing background](https://developers.deepgram.com/docs/endpointing/) explains the silence timer concept. The reference booking rule belongs to this project and does not benchmark a commercial provider.
+The last command exits with code 1 because the sample made a wrong first booking. [Adapter and reproduction guide](timing/README.md) · [Audio scripts](timing/calls.py) · [Agent](timing/agent.py) · [Verifier](timing/audit.py).
+
+## Scope of the two studies
+
+The [earlier 234-case timer lab](reference.html) uses a simulated endpoint rule at a known inserted gap. Its results and pitch are kept separately. The 144-call study uses new scripts and voices, a stateful online detector and timed mock actions. The two suites have different designs and denominators.
+
+Speech synthesis uses [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx). Recognition and speech detection use [faster-whisper](https://github.com/SYSTRAN/faster-whisper) with Silero. The bundled Manrope, Fraunces and IBM Plex Mono fonts include their SIL OFL notices.

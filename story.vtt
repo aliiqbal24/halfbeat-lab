@@ -1,0 +1,150 @@
+WEBVTT
+
+1
+00:00:00.320 --> 00:00:01.630
+Send a car on Tuesday.
+
+2
+00:00:02.490 --> 00:00:04.020
+Sorry, I need Thursday.
+
+3
+00:00:04.450 --> 00:00:06.754
+Which day did that car
+just get booked for?
+
+4
+00:00:07.400 --> 00:00:08.280
+Tuesday.
+
+5
+00:00:08.280 --> 00:00:10.753
+Even though the final transcript
+says Thursday.
+
+6
+00:00:11.570 --> 00:00:15.384
+Halfbeat tests what a voice agent does
+while you’re still talking.
+
+7
+00:00:16.063 --> 00:00:17.473
+Watch the pause.
+
+8
+00:00:17.473 --> 00:00:20.457
+Half a second of quiet sends
+the first part to Whisper.
+
+9
+00:00:20.777 --> 00:00:22.287
+The caller starts again.
+
+10
+00:00:22.287 --> 00:00:24.817
+But the first result is still on its way.
+
+11
+00:00:25.153 --> 00:00:28.073
+When it arrives, one agent books Tuesday.
+
+12
+00:00:28.073 --> 00:00:30.163
+The other throws out that stale result,
+
+13
+00:00:30.163 --> 00:00:32.165
+waits, and books Thursday.
+
+14
+00:00:32.810 --> 00:00:34.650
+Now listen to a late correction.
+
+15
+00:00:35.353 --> 00:00:37.063
+Can I get a ride for Saturday?
+
+16
+00:00:38.363 --> 00:00:40.023
+No, make that Monday.
+
+17
+00:00:42.120 --> 00:00:44.550
+Two models. Both hear Monday.
+
+18
+00:00:44.550 --> 00:00:47.140
+Only the faster one books Saturday.
+
+19
+00:00:47.140 --> 00:00:49.718
+It acted before the caller
+changed her mind.
+
+20
+00:00:50.487 --> 00:00:54.717
+We streamed 144 synthetic calls
+to each model.
+
+21
+00:00:54.717 --> 00:00:57.307
+Four voices. Six endings.
+
+22
+00:00:57.307 --> 00:00:58.796
+With and without noise.
+
+23
+00:00:59.120 --> 00:01:02.440
+Every final transcript
+gave the right action.
+
+24
+00:01:02.440 --> 00:01:05.485
+Acting on the first result
+got 96 wrong.
+
+25
+00:01:05.840 --> 00:01:08.350
+The guard cut that to three
+on the slower model,
+
+26
+00:01:08.350 --> 00:01:10.703
+and 24 on the faster one.
+
+27
+00:01:11.407 --> 00:01:14.237
+On the faster model,
+that extra protection
+
+28
+00:01:14.237 --> 00:01:16.980
+cost nearly half a second
+on finished requests.
+
+29
+00:01:17.773 --> 00:01:21.703
+Connect a staging agent and run
+the same check before you ship.
+
+30
+00:01:21.703 --> 00:01:24.003
+Here, the agent sent both bookings.
+
+31
+00:01:24.003 --> 00:01:25.447
+The build fails.
+
+32
+00:01:26.240 --> 00:01:28.140
+No customer recordings.
+
+33
+00:01:28.140 --> 00:01:29.770
+No real cars.
+
+34
+00:01:29.770 --> 00:01:33.427
+Just a way to catch the wrong booking
+before a passenger does.
