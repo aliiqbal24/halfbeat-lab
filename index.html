@@ -9,7 +9,7 @@
 </head>
 <body>
 <header><a class="brand" href="#top"><img width="34" height="34" src="icon.svg" alt="">Halfbeat</a>
-<nav aria-label="Page"><a href="#results">Results</a><a href="#method">Method</a><a href="reference.html">Timer lab ↗</a><button type="button" id="watch" aria-haspopup="dialog">▶ Watch film</button></nav></header>
+<nav aria-label="Page"><a href="#results">Results</a><a href="#method">Method</a><a data-study="release" href="release.html">Release test ↗</a><button type="button" id="watch" aria-haspopup="dialog">▶ Watch film</button></nav></header>
 <dialog id="cinema" aria-labelledby="filmTitle"><div class="line"><h2 id="filmTitle">Halfbeat</h2><button id="dismiss" type="button">Close ×</button></div>
 <video id="film" controls playsinline preload="none" data-poster="story.jpg" data-src="story.mp4"><track kind="captions" label="English" srclang="en" data-src="story.vtt"></video>
 <p id="filmError" hidden>Video unavailable here. Close this window to hear the recorded call and explore both decisions.</p></dialog>
@@ -55,7 +55,7 @@
 <div id="board"></div>
 <div class="legend"><span>● Both correct</span><span>↗ Guard fixed it</span><span>× Guard missed</span></div>
 <p id="comparison"></p>
-<p class="links"><a href="crossing.html">Explore the 21 disagreements ↗</a></p>
+<p class="links"><a data-study="crossing" href="crossing.html">Explore the 21 disagreements ↗</a><a data-study="release" href="release.html">Try the release test ↗</a></p>
 <div class="line experiments"><button id="swap">Try the other model</button><button id="condition">Compare noisy calls</button><button id="contrast">Compare call 021 ↑</button></div>
 </div>
 </section>
@@ -71,6 +71,10 @@
 <div class="details"><p>The two policies share each model’s decoding work. Each endpoint runs Whisper on the cumulative audio prefix. This is repeated inference, so a busy CPU may change which results arrive before speech resumes. The guard can delay a completed request or still act too soon. A mock refusal counts as a hold. An unresolved day requires review.</p>
 <p>Matched calls reuse synthetic English phrases and fixed uniform noise. These results cannot estimate how often people are affected. The next test needs varied, consented calls and an independent confirmation of the intended action.</p>
 <p id="limits"></p></div></details>
+<details id="release"><summary>Would you ship it?</summary>
+<div class="details"><p>Suppose your team wants no wrong bookings on these calls and a wait under 1.2 seconds for at least 95% of finished requests. Neither recorded run clears both limits. How much extra waiting would it take?</p>
+<p><a data-study="release" href="release.html">Replay 90 settings and change the wait limit ↗</a></p>
+<p>Only the 35-frame setting was measured. The other settings reuse recorded speech boundaries and recognition times. Test the finalists on fresh calls before making a real decision.</p></div></details>
 <details id="integration"><summary>Test a staging agent</summary>
 <div class="details"><p>The sample adapter acts on every transcript. In a separate run it sent Tuesday at 2.688 s and Thursday at 5.088 s. The check fails on the first booking. Replay the saved tool trace using only Python’s standard library.</p>
 <pre><code>cd timing

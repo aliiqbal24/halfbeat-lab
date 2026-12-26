@@ -1,6 +1,10 @@
 # Replay a dispatch before release
 
-The [browser](../index.html) plays a fixed study. This directory contains an offline harness for a team's own trusted staging code. Use a disposable environment without credentials, live booking tools or customer data.
+The [browser](https://aliiqbal24.github.io/halfbeat-lab/) plays a fixed study. This directory contains an offline harness for a team's own trusted staging code. Use a disposable environment without credentials, live booking tools or customer data.
+
+## Check a proposed change
+
+[Compare 90 settings](https://aliiqbal24.github.io/halfbeat-lab/release.html) against an example wait budget, or [run the two release checks](RELEASE.md) locally. The replay holds the recorded recognition schedule fixed. Use the callback below for a fresh test.
 
 ## Start with a known failure
 

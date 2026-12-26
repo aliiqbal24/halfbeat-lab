@@ -196,6 +196,7 @@ blockquote{font-size:27px}
  <div><b>What the evidence supports</b>
   <p>Within each pair, audio, speech boundaries and decoded actions matched at every requested input length. Full sets of transcripts matched word for word in 112 pairs. Changing only result timing reproduces the decision changes under this rule.</p>
   <p>This is a calculation on recorded CPU events. It cannot predict a new run or establish how often callers change their minds.</p>
+  <p><a id="listen" href="index.html">Listen to this call ↗</a></p>
   <p>From the source folder, run <code>python3 timing/crossing.py</code>.</p>
  </div>
 </section>
@@ -211,7 +212,16 @@ const shift=x=>100*(x+650000)/1950000+'%'
 const node=(kind,body,cls)=>{const e=document.createElement(kind);if(body!==undefined)e.textContent=body;if(cls)e.className=cls;return e}
 const lines={Tuesday:'Sorry, I need Thursday.',Saturday:'No, make that Monday.',Friday:'I meant Sunday.'}
 const openers={Tuesday:'Send a car on Tuesday.',Saturday:'Can I get a ride for Saturday?',Friday:'Please pick me up on Friday.'}
-let idx=2, swapped=false
+const entry=new URLSearchParams(location.search)
+const fromPortable=entry.get('portable')==='1'
+const home=fromPortable?'../Halfbeat.html':'index.html'
+const launchCase=Number(entry.get('call'))
+const launchModel=entry.get('model')==='tiny.en'?'tiny.en':'small.en'
+const hasCase=Number.isInteger(launchCase)&&launchCase>0&&launchCase<=144
+const backTo= (id, m, anchor='compare')=>home+'?call='+digits(id)+'&model='+m+'#'+anchor
+const preset=rows.findIndex(row=>row.case===launchCase)
+let idx=preset<0?2:preset, swapped=false
+if(hasCase)$('back').href=backTo(launchCase,launchModel,'results')
 for (const [i,r] of rows.entries()){
  const b=node('button',undefined,'row'+(r.changed?'':' fail'))
  b.type='button'
@@ -276,6 +286,8 @@ function select(i){
   }
  }
  $('number').textContent='Call '+digits(r.case)
+ $('listen').textContent='Listen to call '+digits(r.case)+' ↗'
+ $('listen').href=backTo(r.case,launchModel)
  $('who').textContent=r.voice+' · '+(r.noisy?'Added noise':'Clean')+' · Synthetic script'
  $('ruling').textContent=r.changed?'Different days':'Both wrong'
  $('ruling').classList.toggle('err',!r.changed)
@@ -303,7 +315,7 @@ $('download').onclick=()=>{
  const data=new Blob([JSON.stringify({unit:'microseconds',frames:'32 ms',rows},null,2)],{type:'application/json'})
  const a=node('a');a.download='halfbeat-late-calls.json';a.href=URL.createObjectURL(data);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-if(location.protocol==='file:')$('back').replaceWith(node('span','Timing study','eyebrow'))
+if(location.protocol==='file:'&&!fromPortable)$('back').replaceWith(node('span','Timing study','eyebrow'))
 select(idx)
 </script>
 </html>

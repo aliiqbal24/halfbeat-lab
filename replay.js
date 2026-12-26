@@ -495,6 +495,17 @@ function render() {
       x.noise === $('noise').checked,
   )
   log = row.events
+  // Keep the chosen receipt addressable even after investigating another view.
+  const params = new URLSearchParams({call: number(row.case), model: $('model').value})
+  for (const a of document.querySelectorAll('a[data-study]')) {
+    const dest = new URL(a.href)
+    dest.search = params.toString()
+    if (window.WAVS) dest.searchParams.set('portable', '1')
+    a.href = dest.href
+  }
+  if (location.protocol !== 'file:' && (location.search || row.case !== 1 || $('model').selectedIndex)) {
+    history.replaceState(null, '', '?' + params + location.hash)
+  }
   choices = ['immediate', 'guard'].map((m) =>
     log.find((e) => e.event === 'commit' && e.mode === m),
   )
@@ -544,7 +555,9 @@ function render() {
 for (const id of ['voice', 'script', 'model', 'noise', 'kind'])
   $(id).onchange = render
 new ResizeObserver(paint).observe($('rail'))
-render()
+const initial = new URLSearchParams(location.search)
+if (Object.hasOwn(runs, initial.get('model'))) $('model').value = initial.get('model')
+swap(chosen().rows.find(r => r.case === Number(initial.get('call'))) || chosen().rows[0])
 
 if ($('watch')) {
   $('watch').onclick = () => {

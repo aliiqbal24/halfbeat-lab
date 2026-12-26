@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halfbeat · Would you ship it?</title>
+<meta name="description" content="Can we prevent all early bookings without keeping callers waiting? Change the silence threshold on two recorded voice systems and see which settings meet an example release test.">
+<link rel="icon" href="icon.svg">
+<style>
+@font-face{font-family:Man;src:url(fonts/Manrope.ttf);font-display:swap}
+@font-face{font-family:Fra;src:url(fonts/Fraunces.ttf);font-display:swap}
+@font-face{font-family:Plex;src:url(fonts/Plex.ttf);font-display:swap}
+:root{--paper:#f8f7f1;--ink:#142923;--sub:#435e56;--line:#d4dbd1;--rust:#a83116;--teal:#08624a;--foam:#d3f0d7;--white:#fffefa;--mono:Plex,ui-monospace,monospace;--serif:Fra,Georgia,serif}
+*{box-sizing:border-box}
+body{font:530 16px/1.5 Man,Arial,sans-serif;color:var(--ink);background:var(--paper);width:min(92%,1120px);margin:auto;padding-bottom:45px}
+a,button{color:inherit;text-underline-offset:4px}
+button,input,summary{cursor:pointer}
+button{font:inherit;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid #7272e0;outline-offset:4px}
+h1,h2,h3,p,figure,fieldset{margin:0}
+header,header a,.line,.group,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+header a{text-decoration:none;font-size:14px;font-weight:740}
+.brand{font-weight:850;font-size:24px;letter-spacing:-1.3px;gap:6px}
+.intro{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4%;padding:36px 0}
+h1{font:430 clamp(42px,5.6vw,75px)/1.05 var(--serif);letter-spacing:-.065em;text-wrap:balance}
+em{font-style:normal;color:var(--rust)}
+.intro p{font-size:clamp(16px,1.45vw,19px);max-width:51ch;line-height:1.48;text-wrap:pretty}
+h2{font-size:20px;letter-spacing:-.04em;font-weight:770}
+.mono,.kicker,code{font:500 12px/1.45 var(--mono)}
+.kicker{text-transform:uppercase;letter-spacing:.09em}
+.flex{display:grid;grid-template-columns:1.33fr 1fr;gap:22px;align-items:stretch}
+.chart,.report{border-radius:21px;padding:24px 26px}
+.chart{background:var(--ink);color:var(--paper)}
+.report{background:var(--white);border:1px solid var(--line)}
+.group{gap:0;border:1px solid #78948b;padding:3px;border-radius:50px}
+.group button{padding:5px 14px;min-height:31px;border-radius:40px;font-size:14px;font-weight:720}
+.group button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.group button:hover{text-decoration:underline}
+.chart h2{color:#c2d8d1;font-size:14px;font-weight:620;letter-spacing:0}
+#value{display:block;font:440 clamp(32px,3.2vw,43px)/1.16 var(--serif);letter-spacing:-.045em}
+#unit{font-size:.65em}
+#tag{font:500 11px var(--mono);padding:5px 8px;border:1px solid #739088;border-radius:6px;display:inline-block}
+#tag[data-live=yes]{color:#c8f6ce;border-color:#759978}
+.now{margin:8px 0 15px;align-items:flex-end}
+.legend{font-size:12px;color:#c2d8d1;display:flex;gap:16px;flex-wrap:wrap}
+.legend span:before{content:"";display:inline-block;width:9px;height:9px;background:#ff986e;margin-right:6px;border-radius:2px}
+.legend span+span:before{background:#a4dfbb}
+#plot{position:relative;height:153px;margin-top:14px;touch-action:pan-y}
+#bars{display:flex;gap:3px;height:100%;align-items:end;pointer-events:none;border-bottom:1px solid #658278}
+.bar{position:relative;flex:1;background:#ff986e;border-radius:3px 3px 0 0;opacity:.77}
+.bar.zero{background:#a4dfbb}
+.bar.current{opacity:1;background:#fffefa}
+.bar.current:before{content:"";left:50%;height:175px;bottom:-17px;position:absolute;border-left:1px dashed #fffefa}
+#range{appearance:none;display:block;position:absolute;bottom:-15px;left:calc(100% / 90 - 11px);margin:0;padding:0;width:calc(100% - 100% / 45 + 22px);height:calc(100% + 17px);opacity:0}
+#range::-webkit-slider-thumb{appearance:none;width:22px;height:24px}
+#range::-moz-range-thumb{width:22px;height:24px;border:0}
+#plot:focus-within{outline:3px solid #b9c6ff;outline-offset:5px;border-radius:4px}
+#marker{position:absolute;bottom:-11px;height:22px;width:22px;transform:translateX(-50%);border-radius:50%;border:5px solid var(--white);background:var(--ink);pointer-events:none}
+#marker:before{content:'';position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--ink)}
+.ticks{display:flex;justify-content:space-between;margin-top:17px;color:#bdd3c9}
+.presets{display:flex;align-items:center;gap:7px;margin-top:17px}
+.presets button{font-size:13px;padding:8px 10px;border:1px solid #739088;border-radius:25px;flex:1;font-weight:670}
+.presets button:hover,.presets button[aria-pressed=true]{background:#304f44;border-color:#bcdfcf}
+.report .group{border-color:var(--line)}
+.report .group button[aria-pressed=true]{color:var(--white);background:var(--ink)}
+.report .kicker{color:var(--sub)}
+#verdict{font:470 clamp(32px,3.2vw,42px)/1.09 var(--serif);letter-spacing:-.05em;margin:19px 0 12px;color:var(--rust)}
+#verdict.good{color:var(--teal)}
+#why{font-size:16px;min-height:74px;text-wrap:pretty}
+.result{display:grid;grid-template-columns:1fr 1.35fr;gap:12px;margin:17px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:15px 0}
+.result b{font-size:clamp(19px,2.1vw,28px);letter-spacing:-.055em;display:block;white-space:nowrap;line-height:1.23}
+.result span,.result small{display:block;font-size:13px;color:var(--sub)}
+.result strong{display:block;margin-top:4px;font-size:13px;color:var(--rust)}
+.result strong.ok{color:var(--teal)}
+#floor{font-size:14px;color:var(--sub);text-wrap:pretty}
+#floor b{color:var(--ink);font-weight:780}
+.caption{font-size:13px;color:var(--sub);margin:14px 0 25px;text-align:center}
+details{border-top:1px solid var(--line);padding:17px 0}
+summary{font-size:17px;font-weight:760;letter-spacing:-.02em}
+details p{max-width:82ch;margin:12px 0}
+pre{background:#e8ede5;padding:12px 16px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+pre code{font-size:14px}
+#cases{display:flex;flex-wrap:wrap;gap:5px}
+#cases a{padding:7px 10px;background:#ffede2;color:var(--rust);border-radius:5px;font:600 13px var(--mono)}
+#export{font-weight:740;text-decoration:underline;text-underline-offset:4px}
+footer{padding-top:18px;border-top:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+@media(max-width:1000px){
+ .flex{gap:13px;grid-template-columns:1.16fr 1fr}
+ .chart,.report{padding:20px}
+ .presets button{padding:8px 4px;font-size:12px}
+ .intro{padding:28px 0}
+ .result{grid-template-columns:1fr 1.25fr}
+ #why{font-size:15px}
+}
+@media(max-width:790px){
+ body{width:min(92%,540px)}
+ .intro,.flex{grid-template-columns:1fr;gap:12px}
+ .intro{padding:17px 0;gap:8px}
+ .intro p{font-size:15px}
+ header{padding:12px 0}
+ .brand{font-size:21px}
+ .brand img{width:27px;height:27px}
+ #plot{height:91px;margin-top:10px}
+ .bar.current:before{height:111px}
+ .chart,.report{border-radius:15px;padding:13px 16px}
+ #bars{gap:2px}
+ .presets{margin-top:11px;gap:5px}
+ #why{min-height:0;font-size:14px}
+ #verdict{font-size:31px;margin:11px 0 7px}
+ .result{margin:12px 0;padding:10px 0}
+ .result b{font-size:22px}
+ .result span,.result small,.result strong{font-size:12px}
+ #floor{font-size:13px}
+ .group button{min-height:29px;font-size:13px;padding:5px 10px}
+ .now{margin:4px 0 8px}
+ #tag{font-size:10px}
+ .caption{font-size:12px;margin:12px 0 17px}
+}
+@media(max-width:385px){
+ .chart,.report{padding:13px}
+ h1{font-size:36px}
+ header a{font-size:13px}
+ .intro p{font-size:14px}
+ .intro{padding:18px 0;gap:8px}
+ .group button{padding:4px 8px;font-size:12px}
+ .presets button{font-size:11px}
+ .result b{font-size:18px}
+ .result{gap:4px}
+ .legend{gap:8px;font-size:11px}
+ .chart h2,.kicker{font-size:12px}
+ #value{font-size:29px}
+ #bars{gap:1.5px}
+}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="brand"><img width="33" height="33" src="icon.svg" alt="">Halfbeat</a><a href="index.html#results">← Voice replay</a></header>
+<main>
+<section class="intro">
+<h1>Would you <em>ship it?</em></h1>
+<p>Can you avoid every wrong booking in 144 synthetic calls and keep 95% of finished requests within 1.2 seconds?</p>
+</section>
+<div class="flex">
+<section class="chart" aria-labelledby="chartTitle">
+<div class="line"><h2 id="chartTitle"><label for="range">Minimum silence</label></h2>
+<div class="group" role="group" aria-label="Recognition model"><button id="tiny" aria-pressed="true">tiny.en</button><button id="small" aria-pressed="false">small.en</button></div></div>
+<div class="line now"><span id="value"><span id="quiet">1,120</span><span id="unit"> ms</span></span><span id="tag">Recorded</span></div>
+<div class="legend" id="guide"><span>Wrong bookings · peak <b id="peak">96</b></span><span>Zero</span></div>
+<div id="plot">
+<div id="bars" aria-hidden="true"></div><div id="marker"></div>
+<input aria-describedby="guide" id="range" type="range" min="16" max="60" step="1" value="35">
+</div>
+<div class="ticks mono" aria-hidden="true"><span>512 ms</span><span>Drag to test</span><span>1,920 ms</span></div>
+<div class="presets" role="group" aria-label="Quiet time shortcuts">
+<button data-f="35">As recorded</button><button data-f="32">3 fewer frames</button><button data-f="51">Zero errors</button>
+</div>
+</section>
+<section class="report" aria-label="Example release test">
+<div class="line"><span class="kicker">Wait limit</span><div class="group" role="group" aria-label="95th percentile wait limit"><button id="tight" aria-pressed="true">1.2 sec</button><button id="relax" aria-pressed="false">1.7 sec</button></div></div>
+<div role="status" aria-atomic="true">
+<h2 id="verdict">Checking…</h2>
+<p id="why"></p>
+<div class="result">
+<div><span>Wrong bookings</span><b id="wrong"></b><strong id="safety"></strong></div>
+<div><span>Wait at 95th percentile</span><b id="latency"></b><strong id="speed"></strong></div>
+</div>
+<p id="floor"></p>
+</div>
+</section>
+</div>
+<noscript>Enable JavaScript to explore these recorded traces. At the original 1,120 ms setting, tiny.en missed 24 bookings and small.en missed three.</noscript>
+<p class="caption">Wait measured on 24 finished requests · Ranges show calculated alternatives</p>
+<details>
+<summary id="caseTitle">Which calls went wrong?</summary>
+<p id="caseInfo"></p>
+<p><a id="listen" href="index.html">Hear a late change ↗</a></p>
+<div id="cases"></div>
+</details>
+<details>
+<summary>How the test works</summary>
+<p>We streamed 144 scripted calls to each recognizer. A guard drops outdated results as soon as speech resumes. Here, we change only the minimum quiet time before it commits. Speech detection, recognition and the returned words stay fixed. Each bar represents one setting, spaced 32 ms apart. Each chart scales to its own highest error count. The selected bar appears in white.</p>
+<p>We measured the 35-frame setting on a CPU. The replay reproduced all 288 recorded first decisions, their audio requests and their decision frames. Other settings are calculations on those recordings. A range spans the earliest and latest possible action times in each recorded frame, including processing after the audio ended. The limits use unrounded data.</p>
+<p>The clock starts at the end of the last frame classified as speech. We sort the 24 completed requests with no continuation and take the 23rd shortest delay. This includes recognition. It is different from the extra wait compared with immediate booking.</p>
+<p>The two wait limits are examples. The same 12 openings recur across scripted variations. Even a perfect score here needs another test with fresh calls and an independently chosen limit before use in a dispatch system.</p>
+</details>
+<details>
+<summary>Reproduce this decision offline</summary>
+<p>From the <a id="guideLink" href="https://github.com/aliiqbal24/halfbeat-lab/blob/main/timing/RELEASE.md">source repository</a>, use Python 3.11 or later. Once the source is on your machine, the test runs offline with the standard library.</p>
+<pre><code id="command"></code></pre>
+<p id="exit"></p>
+<button type="button" id="export">Download all 90 settings ↓</button>
+</details>
+</main>
+<footer><a href="crossing.html">Explore the 21 disagreements ↗</a><a href="index.html">Replay a call ↑</a></footer>
+<script id="study" type="application/json">{"small.en":[{"frames":16,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":17,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":18,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":19,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":20,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":21,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":22,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":23,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":24,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":25,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":26,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":27,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":28,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":29,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":30,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":31,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":32,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":33,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":34,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":35,"lower":2944333,"maxShift":0,"minShift":0,"upper":2944333,"wrong":[9,10,141]},{"frames":36,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":37,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":38,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":39,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":40,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":41,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":42,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":43,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":44,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":45,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":46,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":47,"lower":2944313,"maxShift":0,"minShift":0,"upper":2944410,"wrong":[9,10,141]},{"frames":48,"lower":2944313,"maxShift":1,"minShift":0,"upper":2944410,"wrong":[9,10]},{"frames":49,"lower":2944313,"maxShift":2,"minShift":0,"upper":2944410,"wrong":[9,10]},{"frames":50,"lower":2944313,"maxShift":3,"minShift":0,"upper":2944410,"wrong":[9,10]},{"frames":51,"lower":2944313,"maxShift":4,"minShift":0,"upper":2944410,"wrong":[]},{"frames":52,"lower":2944313,"maxShift":5,"minShift":0,"upper":2944410,"wrong":[]},{"frames":53,"lower":2944313,"maxShift":6,"minShift":0,"upper":2944410,"wrong":[]},{"frames":54,"lower":2944313,"maxShift":7,"minShift":0,"upper":2944410,"wrong":[]},{"frames":55,"lower":2944313,"maxShift":8,"minShift":0,"upper":2944410,"wrong":[]},{"frames":56,"lower":2944313,"maxShift":9,"minShift":0,"upper":2944410,"wrong":[]},{"frames":57,"lower":2944313,"maxShift":10,"minShift":0,"upper":2944410,"wrong":[]},{"frames":58,"lower":2944313,"maxShift":11,"minShift":0,"upper":2944410,"wrong":[]},{"frames":59,"lower":2944313,"maxShift":12,"minShift":0,"upper":2944410,"wrong":[]},{"frames":60,"lower":2944313,"maxShift":13,"minShift":0,"upper":2944410,"wrong":[]}],"tiny.en":[{"frames":16,"lower":672642,"maxShift":-13,"minShift":-15,"upper":704075,"wrong":[1,2,3,4,9,10,11,12,13,14,15,16,21,22,23,24,25,26,27,28,33,34,35,36,37,38,39,40,45,46,47,48,49,50,51,52,57,58,59,60,61,62,63,64,69,70,71,72,73,74,75,76,81,82,83,84,85,86,87,88,93,94,95,96,97,98,99,100,105,106,107,108,109,110,111,112,117,118,119,120,121,122,123,124,129,130,131,132,133,134,135,136,141,142,143,144]},{"frames":17,"lower":672642,"maxShift":-13,"minShift":-15,"upper":704075,"wrong":[1,2,3,4,9,10,11,12,13,14,15,16,21,22,23,24,25,26,27,28,33,34,35,36,37,38,39,40,45,46,47,48,49,50,51,52,57,58,59,60,61,62,63,64,69,70,71,72,73,74,75,76,81,82,83,84,85,86,87,88,93,94,95,96,97,98,99,100,105,106,107,108,109,110,111,112,117,118,119,120,121,122,123,124,129,130,131,132,133,134,135,136,141,142,143,144]},{"frames":18,"lower":672642,"maxShift":-13,"minShift":-15,"upper":704075,"wrong":[1,2,3,4,9,10,11,12,13,14,15,16,21,22,23,24,25,26,27,28,33,34,35,36,37,38,39,40,45,46,47,48,49,50,51,52,57,58,59,60,61,62,63,64,69,70,71,72,73,74,75,76,81,82,83,84,85,86,87,88,93,94,95,96,97,98,99,100,105,106,107,108,109,110,111,112,117,118,119,120,121,122,123,124,129,130,131,132,133,134,135,136,141,142,143,144]},{"frames":19,"lower":672642,"maxShift":-13,"minShift":-15,"upper":704075,"wrong":[1,2,3,4,9,10,11,12,13,14,15,16,21,22,23,24,25,26,27,28,33,34,35,36,37,38,39,40,45,46,47,48,49,50,51,52,57,58,59,60,61,62,63,64,69,70,71,72,73,74,75,76,81,82,83,84,85,86,87,88,93,94,95,96,97,98,99,100,105,106,107,108,109,110,111,112,117,118,119,120,121,122,123,124,129,130,131,132,133,134,135,136,141,142,143,144]},{"frames":20,"lower":672642,"maxShift":-13,"minShift":-15,"upper":704075,"wrong":[1,2,3,4,9,10,11,12,13,14,15,16,21,22,23,24,25,26,27,28,33,34,35,36,37,38,39,40,45,46,47,48,49,50,51,52,57,58,59,60,61,62,63,64,69,70,71,72,73,74,75,76,81,82,83,84,85,86,87,88,93,94,95,96,97,98,99,100,105,106,107,108,109,110,111,112,117,118,119,120,121,122,123,124,129,130,131,132,133,134,135,136,141,142,143,144]},{"frames":21,"lower":672642,"maxShift":-13,"minShift":-14,"upper":704090,"wrong":[1,2,3,4,9,10,11,12,13,14,15,16,21,22,23,24,25,26,27,28,33,34,35,36,37,38,39,40,45,46,47,48,49,50,51,52,57,58,59,60,61,62,63,64,69,70,71,72,73,74,75,76,81,82,83,84,85,86,87,88,93,94,95,96,97,98,99,100,105,106,107,108,109,110,111,112,117,118,119,120,121,122,123,124,129,130,131,132,133,134,135,136,141,142,143,144]},{"frames":22,"lower":704090,"maxShift":-13,"minShift":-13,"upper":736082,"wrong":[1,2,3,4,9,10,11,12,13,14,15,16,21,22,23,24,25,26,27,28,33,34,35,36,37,38,39,40,45,46,47,48,49,50,51,52,57,58,59,60,61,62,63,64,69,70,71,72,73,74,75,76,81,82,83,84,85,86,87,88,93,94,95,96,97,98,99,100,105,106,107,108,109,110,111,112,117,118,119,120,121,122,123,124,129,130,131,132,133,134,135,136,141,142,143,144]},{"frames":23,"lower":736082,"maxShift":-12,"minShift":-12,"upper":768074,"wrong":[1,2,3,4,9,10,11,12,13,14,15,16,21,22,23,24,25,26,27,28,33,34,35,36,37,38,39,40,45,46,47,48,49,50,51,52,57,58,59,60,61,62,63,64,69,70,71,72,73,74,75,76,81,82,83,84,85,86,87,88,93,94,95,96,97,98,99,100,105,106,107,108,109,110,111,112,117,118,119,120,121,122,123,124,129,130,131,132,133,134,135,136,141,142,143,144]},{"frames":24,"lower":768074,"maxShift":-11,"minShift":-11,"upper":800071,"wrong":[1,2,3,9,10,11,12,13,14,15,16,21,22,23,24,25,26,27,28,33,34,35,36,37,38,39,40,45,46,47,48,49,50,51,52,57,58,59,60,61,62,63,64,69,70,71,72,73,74,75,76,81,82,83,84,85,86,87,88,93,94,95,96,97,98,99,100,105,106,107,108,109,110,111,112,117,118,119,120,121,122,123,124,129,130,131,132,133,134,135,136,141,142,143,144]},{"frames":25,"lower":800071,"maxShift":-10,"minShift":-10,"upper":832072,"wrong":[1,2,9,10,11,12,13,14,16,21,22,23,24,25,26,27,28,33,34,35,36,37,38,45,46,47,48,49,50,57,58,59,60,61,62,69,70,71,72,73,74,81,82,83,84,85,86,87,88,93,94,95,96,97,98,99,100,105,106,107,108,109,110,111,117,118,119,120,121,122,123,124,129,130,131,132,133,134,136,141,142,143,144]},{"frames":26,"lower":832072,"maxShift":-9,"minShift":-9,"upper":864075,"wrong":[1,2,9,10,11,12,13,14,21,22,23,24,25,26,28,33,34,35,36,37,38,45,46,47,48,49,50,57,58,59,60,61,62,69,70,72,73,74,81,82,83,84,85,86,87,93,94,95,96,97,98,105,106,107,108,109,110,117,118,119,120,121,122,129,130,131,132,133,134,141,142,143,144]},{"frames":27,"lower":864075,"maxShift":-8,"minShift":-8,"upper":896078,"wrong":[1,2,9,10,11,12,13,14,21,22,23,24,25,26,33,34,36,37,38,45,46,47,49,50,57,58,60,61,62,69,70,73,74,81,82,84,85,86,93,94,95,96,97,98,105,106,108,109,110,117,118,119,120,121,122,129,130,131,132,133,134,141,142,143]},{"frames":28,"lower":896078,"maxShift":-7,"minShift":-7,"upper":928079,"wrong":[1,2,9,10,11,13,14,21,22,23,24,25,26,33,34,36,37,45,46,49,50,57,58,69,70,73,74,81,82,84,85,86,93,94,96,97,98,105,106,108,109,110,117,118,119,121,122,129,130,131,132,133,134,141,142]},{"frames":29,"lower":928079,"maxShift":-6,"minShift":-6,"upper":960076,"wrong":[1,2,9,10,11,14,21,22,23,24,25,26,33,34,45,46,57,58,69,70,73,74,81,82,84,85,86,93,94,96,97,98,105,106,108,109,110,117,118,129,130,134,141,142]},{"frames":30,"lower":960076,"maxShift":-5,"minShift":-5,"upper":992073,"wrong":[2,9,10,21,22,23,24,26,33,34,45,46,57,58,69,70,74,81,82,85,93,94,105,106,108,109,110,117,118,129,130,141,142]},{"frames":31,"lower":992073,"maxShift":-4,"minShift":-4,"upper":1024071,"wrong":[9,10,21,22,26,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":32,"lower":1024071,"maxShift":-3,"minShift":-3,"upper":1056091,"wrong":[9,10,21,22,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":33,"lower":1056091,"maxShift":-2,"minShift":-2,"upper":1088069,"wrong":[9,10,21,22,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":34,"lower":1088069,"maxShift":-1,"minShift":-1,"upper":1120074,"wrong":[9,10,21,22,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":35,"lower":1120365,"maxShift":0,"minShift":0,"upper":1120365,"wrong":[9,10,21,22,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":36,"lower":1152071,"maxShift":1,"minShift":1,"upper":1184069,"wrong":[9,10,21,22,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":37,"lower":1184069,"maxShift":2,"minShift":2,"upper":1216072,"wrong":[9,10,21,22,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":38,"lower":1216072,"maxShift":3,"minShift":3,"upper":1248082,"wrong":[9,10,21,22,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":39,"lower":1248082,"maxShift":4,"minShift":4,"upper":1280071,"wrong":[9,10,21,22,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":40,"lower":1280071,"maxShift":5,"minShift":5,"upper":1312069,"wrong":[9,10,21,22,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":41,"lower":1312069,"maxShift":6,"minShift":6,"upper":1344074,"wrong":[9,10,21,22,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":42,"lower":1344074,"maxShift":7,"minShift":7,"upper":1376101,"wrong":[9,10,21,22,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":43,"lower":1376101,"maxShift":8,"minShift":8,"upper":1408073,"wrong":[9,10,21,22,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":44,"lower":1408073,"maxShift":9,"minShift":9,"upper":1440078,"wrong":[9,10,21,22,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":45,"lower":1440078,"maxShift":10,"minShift":10,"upper":1472071,"wrong":[9,10,21,22,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":46,"lower":1472071,"maxShift":11,"minShift":11,"upper":1504066,"wrong":[9,10,21,22,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":47,"lower":1504066,"maxShift":12,"minShift":12,"upper":1536070,"wrong":[9,10,21,22,33,34,45,46,57,58,69,70,81,82,93,94,105,106,117,118,129,130,141,142]},{"frames":48,"lower":1536070,"maxShift":13,"minShift":13,"upper":1568069,"wrong":[9,10,21,22,33,34,45,81,82,93,94,105,106,117,118,129,130,142]},{"frames":49,"lower":1568069,"maxShift":14,"minShift":14,"upper":1600069,"wrong":[9,10,21,22,34,81,82,93,105,106,117,118]},{"frames":50,"lower":1600069,"maxShift":15,"minShift":15,"upper":1632071,"wrong":[9,10,81,82,117,118]},{"frames":51,"lower":1632071,"maxShift":16,"minShift":16,"upper":1664071,"wrong":[]},{"frames":52,"lower":1664071,"maxShift":17,"minShift":17,"upper":1696075,"wrong":[]},{"frames":53,"lower":1696075,"maxShift":18,"minShift":18,"upper":1728071,"wrong":[]},{"frames":54,"lower":1728071,"maxShift":19,"minShift":19,"upper":1760070,"wrong":[]},{"frames":55,"lower":1760070,"maxShift":20,"minShift":20,"upper":1792070,"wrong":[]},{"frames":56,"lower":1792070,"maxShift":21,"minShift":21,"upper":1824072,"wrong":[]},{"frames":57,"lower":1824072,"maxShift":22,"minShift":22,"upper":1856075,"wrong":[]},{"frames":58,"lower":1856075,"maxShift":23,"minShift":23,"upper":1888071,"wrong":[]},{"frames":59,"lower":1888071,"maxShift":24,"minShift":24,"upper":1920075,"wrong":[]},{"frames":60,"lower":1920075,"maxShift":25,"minShift":25,"upper":1952076,"wrong":[]}]}</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const data=JSON.parse($('study').textContent)
+const fmt=n=>n.toLocaleString('en-US')
+const pressed=(el,b)=>el.setAttribute('aria-pressed',String(b))
+const digits=n=>String(n).padStart(3,'0')
+const entry=new URLSearchParams(location.search)
+const fromPortable=entry.get('portable')==='1'
+const home=fromPortable?'../Halfbeat.html':'index.html'
+const launchCase=Number(entry.get('call'))
+const launchModel=entry.get('model')==='tiny.en'?'tiny.en':'small.en'
+const hasCase=Number.isInteger(launchCase)&&launchCase>0&&launchCase<=144
+const backTo= (id, m, anchor='compare')=>home+'?call='+digits(id)+'&model='+m+'#'+anchor
+
+for(const a of document.querySelectorAll('a[href^="index.html"]')){
+ a.href=hasCase?backTo(launchCase,launchModel,'results'):home
+}
+document.querySelector('footer a').href='crossing.html'+(hasCase?'?call='+digits(launchCase)+'&model='+launchModel+(fromPortable?'&portable=1':''):'')
+let model='tiny.en',frames=35,limit=1200
+function draw(){
+ const points=data[model],row=points[frames-16], observed=frames===35
+ const ok=r=>!r.wrong.length && r.upper<=1000*limit
+ const total=Object.values(data).flat().filter(ok).length
+ const errors=row.wrong.length, over=row.lower>1000*limit
+ const hit=ok(row), uncertain=!over && row.upper>1000*limit
+ const max=Math.max(...points.map(p=>p.wrong.length))
+ $('peak').textContent=max
+ for (const [id,b] of Object.entries({tiny:model==='tiny.en',small:model==='small.en',tight:limit===1200,relax:limit===1700})) pressed($(id),b)
+ document.querySelectorAll('[data-f]').forEach(el=>pressed(el,+el.dataset.f===frames))
+ $('quiet').textContent=fmt(frames*32)
+ $('range').value=frames
+ $('range').setAttribute('aria-valuetext',frames+' frames, '+frames*32+' milliseconds, '+errors+' wrong bookings')
+ $('tag').textContent=observed?'Recorded':'Calculated'
+ $('tag').dataset.live=observed?'yes':'no'
+ $('bars').replaceChildren(...points.map(p=>{
+   const el=document.createElement('div')
+   el.className='bar'+(p.wrong.length?'':' zero')+(p===row?' current':'')
+   el.style.height=p.wrong.length?(5+p.wrong.length*94/max)+'%':'3px'
+   return el
+ }))
+ $('marker').style.left=(100*(frames-15.5)/45)+'%'
+ $('verdict').textContent=hit?'Fits this test.':'Hold the release.'
+ $('verdict').classList.toggle('good',hit)
+ let note
+ if(model==='small.en'){
+   note=errors?'Some callers changed their minds too late. Even the shortest guard misses the wait limit on this recognizer.':'No wrong days here. The slower recognizer still takes too long on finished requests, regardless of the guard.'
+ }else if(hit){
+   note='This setting clears the looser limit in replay. Test it on fresh calls before using it to book a ride.'
+ }else if(uncertain){
+   note='The estimated wait spans the limit. A more precise measurement would be needed. Try “Zero errors” for a shorter wait.'
+ }else if(!errors){
+   note=limit===1200?'Every booking is right in replay, but the wait is too long. Try “Zero errors” with the 1.7 second limit.':'Even with a longer limit, this much silence is too costly. Try “Zero errors”.'
+ }else if(observed){
+   note='All 24 late corrections were missed. Try “Zero errors” to catch them.'
+ }else if(frames===32){
+   note='The same 24 mistakes as recorded. All 24 finished requests would commit three frames earlier, saving about 96 ms.'
+ }else if(frames<32){
+   note='The shorter wait costs more mistakes. On some calls the first booking goes through before the correction starts.'
+ }else{
+   note='A correction can still arrive after a booking. Try “Zero errors” to find the shortest wait that catches every change here.'
+ }
+ $('why').textContent=note
+ $('wrong').textContent=errors+' / 144'
+ $('safety').textContent=errors?'× Must be zero':'✓ No mistakes'
+ $('safety').classList.toggle('ok',!errors)
+ const lo=fmt(Math.round(row.lower/1000)),hi=fmt(Math.round(row.upper/1000))
+ $('latency').textContent=(observed?lo:(lo===hi?'≈ '+lo:lo+'–'+hi))+' ms'
+ $('speed').textContent=uncertain?'? Spans '+fmt(limit)+' ms':(over?'× Over ':'✓ Within ')+fmt(limit)+' ms'
+ $('speed').classList.toggle('ok',!over&&!uncertain)
+ const count=document.createElement('b')
+ count.textContent=total+' of 90 settings '
+ $('floor').replaceChildren(count,'meet both limits across the two models. '+(total?'Only tiny.en at 1,632 or 1,664 ms fits.':'Changing silence alone cannot do it.'))
+ $('caseTitle').textContent=errors?'Inspect the '+errors+' wrong bookings':'Check the recorded evidence'
+ $('caseInfo').textContent=(errors?'Open a missed call. ':'Try the late correction on call 009. ')+(observed?'Each link opens the original event log.':'Each link opens the original 35-frame log. The selected setting is a calculation, so it has no new recording.')
+ const example=errors?row.wrong[0]:9
+ $('listen').textContent='Hear call '+digits(example)+' at the recorded setting ↗'
+ $('listen').href=backTo(example,model)
+ $('cases').replaceChildren(...(errors?row.wrong:[9]).map(id=>{
+   const a=document.createElement('a'),num=String(id).padStart(3,'0')
+   a.href='timing/'+(model==='tiny.en'?'faster/':'proof/')+num+'.json'
+   a.textContent=num+' ↗'
+   a.setAttribute('aria-label','Recorded trace '+num+' for '+model)
+   return a
+ }))
+ $('command').textContent='python3 timing/release.py --model '+model+' --frames '+frames+' --budget '+limit
+ $('exit').textContent=hit?'Expected exit 0. This setting meets both example limits in replay.':'Expected exit 1. This setting does not clear the example release check.'
+}
+$('range').oninput=e=>{frames=+e.target.value;draw()}
+$('tiny').onclick=()=>{model='tiny.en';draw()}
+$('small').onclick=()=>{model='small.en';draw()}
+$('tight').onclick=()=>{limit=1200;draw()}
+$('relax').onclick=()=>{limit=1700;draw()}
+document.querySelectorAll('[data-f]').forEach(el=>el.onclick=()=>{frames=+el.dataset.f;draw()})
+$('export').onclick=()=>{
+ const payload=JSON.stringify({unit:'microseconds',frameMs:32,recordedFrames:35,calls:144,finished:24,models:data},null,2)
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([payload],{type:'application/json'}))
+ link.download='halfbeat-release.json'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+}
+draw()
+</script>
+</body>
+</html>
