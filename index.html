@@ -1,45 +1,83 @@
-<!doctype html><html lang="en"><head>
+<!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#faf8f1"><title>Halfbeat — When should a voice agent act?</title>
-<meta name="description" content="Listen to a correction arrive too late. Move one slider to test 234 synthetic calls at once, with Silero and Whisper.">
-<link rel="icon" href="icon.svg"><link rel="stylesheet" href="design.css">
-</head><body>
-<header><a class="brand" href="./"><img width="36" height="36" alt="" src="icon.svg">Halfbeat</a>
-<nav><a href="#test">Test bench</a><a href="#method">Method</a><a href="https://github.com/aliiqbal24/halfbeat-lab">Source ↗</a><button id="watch" aria-haspopup="dialog">▶ 44s film</button></nav></header>
-<dialog id="film" aria-labelledby="filmTitle"><div class="row"><span id="filmTitle">One call, two decisions</span><button id="dismiss">Close ×</button></div><video src="demo.mp4" controls playsinline preload="none" poster="cover.png"><track kind="captions" label="English" srclang="en" src="captions.vtt"></video></dialog>
-<main>
-<section class="intro"><div><div class="eyebrow"><b></b> Voice agent timing lab</div>
-<h1>Let people <em>finish.</em></h1></div><p>One caller. Two different days. Hear what a booking agent misses when it acts on the first pause.</p></section>
-<section class="panel" aria-label="Turn replay">
-<div class="row top"><div class="row"><span class="pin">01</span><label for="sample">Caller</label>
-<select id="sample" aria-label="Select a synthetic caller"></select>
-</div><div class="row turns"><label for="gap">Pause</label><select id="gap"><option value="250">250 ms</option><option value="550">550 ms</option><option value="900" selected>900 ms</option><option value="1450">1,450 ms</option></select>
-<label for="kind" class="more">Ending</label><select id="kind" aria-label="Ending"><option value="correct">Correction</option><option value="cancel">Cancellation</option><option value="affirm">No change</option><option value="end">No follow-up</option></select></div></div>
-<div class="scope">
-<div class="row script"><span id="line1"></span><span id="line2"></span></div>
-<div id="track"><canvas id="wave" aria-hidden="true"></canvas><div id="edge"></div><span id="mark"></span><div id="playhead" hidden></div></div>
-<div class="row listen"><button type="button" id="play">▶ &nbsp;Hear the call</button><button type="button" id="clip">Hear agent input</button><span class="mono" id="timing"></span></div>
+<title>Halfbeat · When did it book?</title>
+<meta name="theme-color" content="#f8f7f1"><link rel="icon" href="icon.svg">
+<meta name="description" content="Replay 144 synthetic calls and inspect what a voice agent booked before the caller finished. Timed tool traces from local Whisper and Silero.">
+<link rel="stylesheet" href="replay.css">
+</head>
+<body>
+<header><a class="brand" href="#top"><img width="34" height="34" src="icon.svg" alt="">Halfbeat</a>
+<nav aria-label="Page"><a href="#results">Results</a><a href="#method">Method</a><a href="reference.html">Timer lab ↗</a><button type="button" id="watch" aria-haspopup="dialog">▶ Watch film</button></nav></header>
+<dialog id="cinema" aria-labelledby="filmTitle"><div class="line"><h2 id="filmTitle">Halfbeat</h2><button id="dismiss" type="button">Close ×</button></div>
+<video id="film" controls playsinline preload="none" data-poster="story.jpg" data-src="story.mp4"><track kind="captions" label="English" srclang="en" data-src="story.vtt"></video>
+<p id="filmError" hidden>Video unavailable here. Close this window to hear the recorded call and explore both decisions.</p></dialog>
+<main id="top">
+<section class="intro">
+<div><div class="kicker"><span></span> Voice agent replay</div><h1>When did it <em>book?</em></h1></div>
+<p>A caller changes the day. A perfect final transcript can hide a ride booked for the wrong morning.</p>
+</section>
+<section aria-label="Call comparison" class="sheet" id="compare">
+<div class="filters">
+<div class="line"><span id="number" class="code"></span>
+<label class="sr" for="kind">Ending</label><select id="kind"></select>
+<label class="sr" for="script">Request</label><select id="script"></select></div>
+<div class="line">
+<label class="sr" for="voice">Synthetic voice</label><select id="voice"></select>
+<label class="check"><input type="checkbox" id="noise"> Add noise</label>
+<label class="sr" for="model">Recognition model</label><select id="model"></select></div></div>
+<div class="deck">
+<div id="speech" aria-label="Scripted words"></div>
+<div id="rail"><canvas id="wave" width="1800" height="196" aria-hidden="true"></canvas>
+<div id="window" hidden></div><div id="flags" aria-hidden="true"></div><div id="needle" hidden></div>
+<input type="range" min="0" max="1000" step="1" value="0" id="seek" aria-label="Position in call"></div>
+<div class="tools">
+<button id="play" disabled>Play call</button><button id="prefix" disabled>Hear first input</button>
+<span id="clock" aria-hidden="true"></span>
 </div>
-<div class="readout"><div class="controls"><div class="row"><label for="wait">Act after silence</label><output for="wait" id="time"></output></div><input type="range" min="200" max="1800" step="50" value="500" id="wait"><div class="row ticks"><small>200 ms</small><small>1,800 ms</small></div></div>
-<div id="decision" aria-live="polite"><small id="grade"></small><strong id="action"></strong><span id="compare"></span></div>
-<button id="shift">Wait longer →</button></div>
-<div class="raw"><span id="modelLabel"></span> <q id="heard"></q></div></section>
-<p class="context">Synthetic English speech · Recorded model outputs · Simulated bookings · No microphone needed</p>
-<section id="test"><div class="row"><div><div class="eyebrow">02 &nbsp; / &nbsp; Paired test</div><h2>Change one rule.<br>Replay <em>234 calls.</em></h2></div><div class="summary"><label for="model">Speech recognition</label><select id="model"></select><label for="detection">Silence measurement</label><select id="detection"><option value="vad">Silero VAD</option><option value="clock">Inserted gap</option></select></div></div>
-<div class="stats"><div><small>Wrong bookings</small><strong id="wrong"></strong></div><div><small>Correct actions</small><strong id="right"></strong></div><div><small>Review / false holds</small><strong id="review"></strong></div><div><small>Extra wait vs 500 ms</small><strong id="cost"></strong></div></div>
-<div class="board">
-<div class="row"><h3>Where the agent slips</h3><strong id="threshold"></strong></div>
-<input type="range" min="200" max="1800" step="50" value="500" aria-label="Act after silence in milliseconds" id="sweep">
-<p>Pick a tile to inspect that call. Each row follows one voice and request across four pauses and three endings, plus a single request with no follow-up.</p>
-<div class="matrix"><div id="heat"></div></div>
-<div class="legend"><span>● Correct</span><span>× Wrong day or unwanted booking</span><span>◇ Review or false hold</span></div>
-<div class="row tail"><button id="failure">Inspect a miss ↑</button><button id="export">Export evidence ↓</button></div>
+</div>
+<div id="pair" aria-live="polite" aria-atomic="true"></div>
+<div class="insight"><p id="explain"></p><button id="counter">Show a late miss ↗</button></div>
+<details id="logs"><summary>Inspect the timed evidence</summary>
+<div class="details"><p id="boundary"></p><ol id="events"></ol>
+<p id="final"></p><div class="line"><a id="log">Download trace ↓</a><a id="wav">Download WAV ↓</a></div></div>
+</details>
+</section>
+<p class="footnote">Synthetic speech · Recorded CPU runs · Simulated bookings · No microphone</p>
+<section id="results">
+<div class="kicker">02 &nbsp; / &nbsp; Paired test</div>
+<div class="across"><h2>What slips past<br>a <em>transcript?</em></h2>
+<p id="summary"></p></div>
+<div class="stats" id="stats"></div>
+<div class="sheet matrix"><h3 id="matrix-title"></h3>
+<p>Each row pairs the same voice and request across six endings. Pick a call to replay both policies.</p>
+<div id="board"></div>
+<div class="legend"><span>● Both correct</span><span>↗ Guard fixed it</span><span>× Guard missed</span></div>
+<p id="comparison"></p>
+<div class="line experiments"><button id="swap">Try the other model</button><button id="condition">Compare noisy calls</button><button id="contrast">Compare call 021 ↑</button></div>
 </div>
 </section>
-<section id="method"><div class="eyebrow">03 &nbsp; / &nbsp; What this measures</div><h2>The pause is part of the message.</h2>
-<div class="notes"><div><h3>What ran</h3><p>We recorded six imaginary scheduling requests in three synthetic voices. Each request has a control and 12 variations. Silero detected speech boundaries. Two Whisper models transcribed each opening and full call on a CPU. You can hear the actual inputs.</p></div>
-<div><h3>What is simulated</h3><p>The timer starts at the detected quiet interval spanning the inserted break. If it expires before speech resumes or exactly as it resumes, the agent uses the opening transcript. Otherwise it gets the full transcript. A cancellation phrase overrides the last named weekday. No action leaves this page.</p></div>
-<div><h3>What to do with it</h3><p>Take a failing recording into your own test suite. Compare delays and ask which actions should stay drafts until confirmed. A longer wait adds latency to completed turns. Synthetic cases expose failure modes, not population failure rates. Test real callers with consent before deployment.</p></div></div>
-<details><summary>Inspect this model receipt</summary><pre id="receipt"></pre></details></section>
-</main><footer><span>Halfbeat / 01</span><a href="https://github.com/aliiqbal24/halfbeat-lab#reproduce">Reproduce the experiment ↗</a></footer>
-<script src="recordings.js"></script><script src="engine.js"></script><script src="lab.js"></script></body></html>
+<section id="method">
+<div class="kicker">03 &nbsp; / &nbsp; Method</div>
+<h2>Follow the <em>first action.</em></h2>
+<div class="columns">
+<article><h3>One stream</h3><p>Four synthetic voices read three original requests with six endings. Each call has a clean and noisy version. We streamed 32 ms of PCM at a time. Silero detected speech without seeing the script or later audio.</p></article>
+<article><h3>Two decisions</h3><p>Whisper transcribed only audio already delivered after 512 ms of quiet. One sandbox took its first result. The other discarded stale work when speech resumed and waited for at least 1,120 ms of quiet before acting.</p></article>
+<article><h3>One release check</h3><p>The log keeps the first commitment even when a later transcript corrects it. Connect a staging agent with the local Python adapter. Keep real booking tools disconnected and review any unexpected action before release.</p></article>
+</div>
+<details><summary>Limits and controls</summary>
+<div class="details"><p>The two policies share each model’s decoding work. Each endpoint runs Whisper on the cumulative audio prefix. This is repeated inference, so a busy CPU may change which results arrive before speech resumes. The guard can delay a completed request or still act too soon. A mock refusal counts as a hold. An unresolved day requires review.</p>
+<p>Matched calls reuse synthetic English phrases and fixed uniform noise. These results cannot estimate how often people are affected. The next test needs varied, consented calls and an independent confirmation of the intended action.</p>
+<p id="limits"></p></div></details>
+<details id="integration"><summary>Test a staging agent</summary>
+<div class="details"><p>The sample adapter acts on every transcript. In a separate run it sent Tuesday at 2.688 s and Thursday at 5.088 s. The check fails on the first booking. Replay the saved tool trace using only Python’s standard library.</p>
+<pre><code>cd timing
+python bridge.py check example --case 1</code></pre>
+<p>Expected exit code 1. The first booking was wrong. Replace the sample adapter with a trusted local process, and let the harness record the time each mock tool is called. Never connect live dispatch.</p></div></details>
+<p class="links"><a href="https://github.com/aliiqbal24/halfbeat-lab/blob/main/timing/README.md">Run your own agent ↗</a><a href="reference.html">Original 234-call timer lab ↗</a></p>
+</section>
+</main>
+<footer><span>Halfbeat / 02</span><a href="#top">Back to replay ↑</a></footer>
+<script src="timing/runs.js"></script><script src="replay.js"></script>
+</body></html>
